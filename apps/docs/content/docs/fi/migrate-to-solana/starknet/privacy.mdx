@@ -1,0 +1,250 @@
+---
+title: "Starknetin yksityisyys- ja ZK-ominaisuuksien siirtäminen Solanaan"
+sidebarTitle: "Yksityisyys ja ZK"
+description: "Yhdistä Starknetin Tongo, STRK20, Garaga ja STARK-todisteet Solanan Confidential Balances -ominaisuuteen, suojattuihin pooleihin, Sunspotiin ja Groth16-verifiointiin."
+type: guide
+---
+
+Tongolla, STRK20:llä ja Garagalla on kullakin vastine Solanassa, mutta mikään niistä ei piilota täsmälleen samoja asioita. Tässä oppaassa vertaillaan, mitä kukin vaihtoehto paljastaa, luetellaan anonyymien siirtojen vaihtoehdot ja siirretään Noir-piiri Solanaan Sunspotilla.
+
+## Yleiskatsaus [#at-a-glance]
+
+Yhdistä Starknetissa käyttämäsi työkalu lähimpään vastineeseen ja lue sitten osio, jossa erot kerrotaan.
+
+| Starknetissa | Mitä se piilottaa | Solanassa |
+| --- | --- | --- |
+| [Tongo](#encrypted-balances) | Saldot ja summat | Confidential Balances |
+| [STRK20](#shielded-pools) | Lähettäjä, vastaanottaja ja summa poolin sisällä | Suojattu pooli. Valinta riippuu siitä, mitä sinun on piilotettava. |
+| [Shadow accounts](#shielded-pools) | Käyttäjän ja hänen DeFi-toimintansa välinen yhteys | Ei suoraa vastinetta. Katso alta yksityinen DeFi. |
+| [Noir ja Garaga](#noir) | Mitä tahansa piirisi pitää yksityisenä | Noir ja Sunspot |
+| [Ketjun ulkopuoliset Cairo-todisteet](#stark-proofs) | Ei mitään. Se todistaa laskennan. | Groth16:een kääritty zkVM-todiste |
+
+## Salatut saldot: Tongosta Confidential Balances -ominaisuuteen [#encrypted-balances]
+
+Tämä on lähin vastine. Tongo ja Solanan [luottamukselliset siirrot](/developers/docs/tokens/extensions/confidential-transfer) perustuvat samaan rakenteeseen: saldot ovat ElGamal-salatekstejä, ja nollatietotodistukset osoittavat jokaisen siirron kelvolliseksi. Molemmat piilottavat summat. Mukana olevat tilit ja token pysyvät näkyvissä.
+
+<Columns cols={2}>
+<Card title="Tongo">
+
+- Kääresopimus jokaista ERC20-tokenia kohti.
+- Erillinen Tongo-avain säilyttää salatun saldon.
+- Todisteet luodaan asiakasohjelmassa.
+- Tukee auditoijaa ja katseluavaimia.
+
+</Card>
+<Card title="Confidential Balances">
+
+- Laajennus, jonka liikkeeseenlaskija ottaa käyttöön mintiä luodessaan.
+- Jokainen token account määrittää ElGamal-avaimen.
+- Todisteet luodaan asiakasohjelmassa, ja natiivi ohjelma verifioi ne.
+- Mintille voi asettaa auditoijan avaimen, joka purkaa siirtosummien salauksen.
+
+</Card>
+</Columns>
+
+<Steps>
+<Step title="Talletus">
+
+Siirrä tokenit julkiselta saldolta odottavalle luottamukselliselle saldolle.
+
+</Step>
+<Step title="Kirjaa">
+
+Kirjaa odottava saldo käytettävissä olevaan luottamukselliseen saldoon.
+
+</Step>
+<Step title="Siirto">
+
+Lähetä salattu summa vastaanottajan odottavalle luottamukselliselle saldolle.
+
+</Step>
+<Step title="Kirjaa vastaanotetut varat">
+
+Vastaanottaja kirjaa odottavan saldonsa käytettävissä olevaan luottamukselliseen saldoonsa.
+
+</Step>
+<Step title="Nosto">
+
+Vastaanottaja siirtää tokenit käytettävissä olevalta luottamukselliselta saldoltaan takaisin julkiselle saldolleen.
+
+</Step>
+</Steps>
+
+<p className="sol-caption">Luottamuksellisen saldon elinkaari Solanassa.</p>
+
+Koska laajennus asetetaan mintille, sitä ei voi lisätä olemassa olevaan tokeniin: päätä asia ennen kuin [luot mintin](/developers/docs/tokens/extensions/confidential-transfer/create-mint). Liikkeeseenlaskijoiden kannattaa lukea [liikkeeseenlaskijan opas](/developers/docs/tokens/extensions/confidential-transfer/issuer-guide) ja sovellusten kehittäjien [integrointiopas](/developers/docs/tokens/extensions/confidential-transfer/integration-guide).
+
+## Suojatut poolit: STRK20 Solanassa [#shielded-pools]
+
+STRK20 piilottaa siirtojen lähettäjän, vastaanottajan ja summan poolinsa sisällä. Solanassa on useita suojattuja pooleja, ja ne eroavat siinä, mitä ne piilottavat ja keneen sinun on luotettava. Mikään yksittäinen ei vastannut STRK20:tä kaikilta osin tämän oppaan kirjoitushetkellä, joten valitse sen mukaan, mitä sovelluksesi on piilotettava.
+
+| Vaihtoehto | Piilottaa, kuka siirtää | Piilottaa summat | Ennen integrointia |
+| --- | --- | --- | --- |
+| [Privacy Rings: Default Ring](https://www.helius.dev/docs/privacy) | Ei. Lähettäjä ja vastaanottaja ovat julkisia. | Kyllä, ja omaisuuserä | Käytössä ja avoin kaikille. |
+| [Privacy Rings: anonymous Custom Rings](https://www.helius.dev/docs/privacy) | Kyllä. Relayer lähettää transaktion. | Kyllä, ja omaisuuserä | Tarkista [tietoturvasivulta](https://www.helius.dev/docs/privacy/security), ovatko ne käytössä. |
+| [Umbra](https://docs.nimbusprivacy.xyz/) | Kyllä, poolin sisällä. Vastaanottaja näkee lähettäjän. | Kyllä, ja token | Pääsyn myöntää tiimi, ja joukko todentajia allekirjoittaa jokaisen siirron. |
+| [Privacy Cash](https://github.com/Privacy-Cash/privacy-cash) | Katkaisee yhteyden talletuksen ja noston väliltä. | Ei. Talletus- ja nostosummat ovat julkisia. | Poolin sisällä ei ole siirtoja. Varmista, että talletukset ovat avoinna. |
+| [MagicBlock private payments](https://docs.magicblock.gg/pages/ephemeral-spl-token/private-payments) | Vaikeuttaa vastaanottajan yhdistämistä. | Ei. Summat näkyvät Solanassa. | Isännöity API, joka perustuu luotettuun suoritusympäristöön. |
+
+<Warning>
+
+**Tarkista luottamusmalli**
+
+Jotkin vaihtoehdot nojaavat pelkästään zero-knowledge-todistuksiin. Toiset lisäävät komitean, joka allekirjoittaa yhdessä, tai luotetun laitteiston. Kaikissa niissä talletukset ja nostot ovat julkisia, ja yksityisyys heikkenee, kun poolia käyttää vain harva. Lue kunkin projektin auditoinnit ja selvitä, kuka voi keskeyttää sen toiminnan, päivittää sen tai purkaa sen datan salauksen.
+
+</Warning>
+
+### Lähin vastine: Privacy Rings
+
+[Solana Privacy Rings](https://www.helius.dev/docs/privacy) noudattaa samaa rakennetta kuin STRK20. Yksityiset saldot ovat noteja, käytetty note julkaisee nullifierin, ja jokaisella käyttäjällä on viewing key. Custom Ring on ohjelma, joka lisää omia sääntöjään, kuten sallittujen listoja, jäädytyksiä ja auditoijan avaimen, ja se voi olla anonyymi.
+
+<Columns cols={2}>
+<Card title="STRK20">
+
+- Yksi pool-sopimus kaikille ERC20-tokeneille.
+- Todistukset käyttävät S-two:ta, ja sequencer vahvistaa ne.
+- Paymaster voi lähettää transaktion, jolloin käyttäjän osoite pysyy offchain-puolella.
+
+</Card>
+<Card title="Privacy Rings">
+
+- Yksi pool SOLille, SPL-tokeneille ja Token Extensions -tokeneille.
+- Todistukset ovat Groth16-todistuksia, ja Solana-ohjelma vahvistaa ne.
+- RPC-palveluntarjoajasi luo todistuksen oletuksena, tai voit todistaa paikallisesti.
+
+</Card>
+</Columns>
+
+### Yksityinen DeFi shadow accountien sijaan
+
+STRK20:n shadow accountien avulla käyttäjä voi pitää DeFi-positioita suojatuilla varoilla yhdistämättä niitä päätiliinsä. Solanassa ei ole suoraa vastinetta. Lähimmät vaihtoehdot:
+
+- **Vaihto suojatusta saldosta.** Privacy Cash nostaa varat väliaikaiseen lompakkoon, vaihtaa ne Jupiterissa ja tallettaa tuloksen takaisin.
+- **Ohjelmat, jotka kutsuvat poolia.** Privacy Rings antaa ohjelman siirtää yksityisiä saldoja CPI:n kautta. Katso [escrow- ja swap-esimerkit](https://github.com/helius-labs/zolana-examples).
+- **Yksityinen ohjelman tila.** [Arcium](https://docs.arcium.com) laskee salatulla datalla monenvälisellä laskennalla (multi-party computation), ja [MagicBlock Private Ephemeral Rollups](https://docs.magicblock.gg/pages/tools/tee/introduction) suorittaa ohjelmalogiikan luotetussa suoritusympäristössä (trusted execution environment).
+
+### Rakenna oma pool
+
+Jos mikään vaihtoehto ei sovi, runtime tarjoaa sen, mitä suojattu pool tarvitsee: BN254-syscallit Groth16-vahvistukseen ja Poseidon-syscallin Merkle-puille. Kirjoita piirit Noirilla [Sunspotin](#noir) avulla tai aloita avoimen lähdekoodin [Privacy Rings -ohjelmista](https://github.com/helius-labs/zolana). Tällöin vastuullasi ovat trusted setup, auditoinnit, relayer ja työ, jolla houkutellaan tarpeeksi käyttäjiä, jotta pool on yksityinen.
+
+## Noir-piirit: Garagasta Sunspotiin [#noir]
+
+Noir-piirisi siirtyvät sellaisinaan. Todistuksen tuottava backend ja verifier vaihtuvat. [Sunspot](https://github.com/reilabs/sunspot) muuntaa käännetyn piirin Groth16-muotoon ja luo Solana-verifier-ohjelman, koska Solanan BN254-syscallit tekevät Groth16-todistusten vahvistamisesta onchain-puolella edullista.
+
+<Columns cols={2}>
+<Card title="Starknet ja Garaga">
+
+- Barretenberg tuottaa UltraHonk-todistuksen.
+- Garaga luo Cairo-verifier-sopimuksen.
+- Garaga muotoilee todistuksen calldataksi vihjeiden kanssa.
+- Ei piirikohtaista trusted setupia.
+
+</Card>
+<Card title="Solana ja Sunspot">
+
+- Sunspot tuottaa muutaman sadan tavun Groth16-todistuksen.
+- Sunspot luo verifier-ohjelman, jonka otat käyttöön.
+- Ohjelmasi kutsuu verifieria CPI:llä.
+- Jokainen piiri tarvitsee trusted setupin.
+
+</Card>
+</Columns>
+
+```bash
+# Compile the circuit and solve a witness with Noir
+nargo compile
+nargo execute
+
+# Convert the circuit, then generate proving and verifying keys
+sunspot compile target/my_circuit.json
+sunspot setup target/my_circuit.ccs
+
+# Prove, then check the proof locally
+sunspot prove target/my_circuit.json target/my_circuit.gz \
+  target/my_circuit.ccs target/my_circuit.pk
+sunspot verify target/my_circuit.vk target/my_circuit.proof \
+  target/my_circuit.pw
+
+# Build the verifier program and deploy it
+sunspot deploy target/my_circuit.vk
+solana program deploy target/my_circuit.so
+```
+
+<Warning>
+
+**Ennen julkaisua**
+
+`sunspot setup` suorittaa yhden osapuolen trusted setupin, joka ei ole turvallinen tuotantokäyttöön. Suorita sen sijaan usean osapuolen seremonia [trusted setup -työkalulla](https://github.com/reilabs/trusted-setup). Sunspot myös lukitsee Noir-version, joten tarkista sen README. [Noir-esimerkeissä](https://github.com/solana-foundation/noir-examples) näytetään ohjelma, joka vahvistaa todistuksen CPI:n kautta.
+
+</Warning>
+
+## STARK-todistukset ja todennettavissa oleva laskenta [#stark-proofs]
+
+Useimmat Starknet-sovellukset eivät koskaan vahvista STARKia suoraan. Jos omasi vahvistaa, esimerkiksi todistamalla Cairo-ohjelman offchain-puolella ja viimeistelemällä tuloksen onchain, toimintamalli on Solanassa erilainen. Solanassa ei ole STARK-verifier-syscallia, ja raaka STARK-todistus on liian suuri transaktioon. Todista laskenta zkVM:ssä, kääri todistus Groth16:een ja vahvista se onchain.
+
+[Bonsol](https://docs.bonsol.org/) paketoi tämän kulun: ohjelmasi pyytää suoritusta, prover ajaa sen RISC Zero zkVM:ssä, ja Bonsol vahvistaa kääritun todistuksen Solanassa, missä ohjelmasi voi toimia tuloksen perusteella. Todistettu logiikka täytyy kirjoittaa uudelleen Cairosta Rustille.
+
+<Columns cols={2}>
+<Card title="groth16-solana" href="https://github.com/Lightprotocol/groth16-solana" arrow>
+
+Vahvista circom- tai gnark-piirien Groth16-todistuksia omassa ohjelmassasi.
+
+</Card>
+<Card title="Syscall-viite" href="/developers/docs/core/programs/syscall-reference" arrow>
+
+Katso ohjelmien käytettävissä olevat BN254- ja Poseidon-syscallit.
+
+</Card>
+</Columns>
+
+## Portauksen tarkistuslista [#checklist]
+
+Käy nämä läpi, ennen kuin sitoudut tiettyyn ratkaisuun.
+
+- Listaa, mitä sovelluksesi piilottaa nykyisin: summat, vastapuolet tai omaisuuserä.
+- Valitse vaihtoehto, joka piilottaa vähintään yhtä paljon, tarkista sen luottamusmalli ja kerro käyttäjillesi mahdollisista puutteista.
+- Päätä Confidential Balances -ominaisuuden käytöstä ennen kuin luot mintin.
+- Suunnittele trusted setup -seremonia jokaiselle Groth16-piirille.
+- Korvaa Pedersen ja Stark-kentän Poseidon kaikissa piireissä ja ohjelmissa. Katso [tiivisteet](/developers/docs/migrate-to-solana/starknet/cryptography#hashes).
+- Päätä, kuka hallussaan pitää auditoija- ja katseluavaimia ja miten ne luovutetaan.
+- Teetä piirien ja verifier-integraation auditointi.
+
+## Seuraavat vaiheet [#next-steps]
+
+<Columns cols={3}>
+<Card title="Allekirjoitukset ja kryptografia" href="/developers/docs/migrate-to-solana/starknet/cryptography">
+
+Korvaa Starknetin allekirjoitukset, tiivisteet ja käyrät.
+
+</Card>
+<Card title="Täydellinen opas" href="/developers/docs/migrate-to-solana/starknet/complete-guide">
+
+Yhdistä sopimukset, tilit, maksut ja työkalut vastaaviin Solanan ratkaisuihin.
+
+</Card>
+<Card title="Luottamukselliset siirrot" href="/developers/docs/tokens/extensions/confidential-transfer" arrow>
+
+Luo mint ja lähetä salattu siirto.
+
+</Card>
+</Columns>
+
+## Rakenna yksityisiä sovelluksia Solanalla [#resources]
+
+<Columns cols={3}>
+<Card title="Luottamukselliset siirrot" href="/developers/docs/tokens/extensions/confidential-transfer" arrow>
+
+Luo mint salatuilla saldoilla ja lähetä luottamuksellinen siirto.
+
+</Card>
+<Card title="Solana Privacy Rings" href="https://www.helius.dev/docs/privacy" arrow>
+
+Suojaa SOL ja tokenit poolissa, jossa saldot on salattu.
+
+</Card>
+<Card title="Noir-esimerkit" href="https://github.com/solana-foundation/noir-examples" arrow>
+
+Aja kolme Noir-piiriä verifier-ohjelmineen Devnetissä.
+
+</Card>
+</Columns>

@@ -100,12 +100,16 @@
       "clientsTba": "Les versions des clients compatibles seront annoncées ultérieurement.",
       "upgradesTba": "Les détails de la mise à niveau seront annoncés ultérieurement.",
       "upgradeStage": "Étape de la mise à niveau",
-      "allStages": "Toutes les étapes"
+      "allStages": "Toutes les étapes",
+      "opensInNewTab": "(s'ouvre dans un nouvel onglet)",
+      "allSimds": "Tous les SIMD de {version} ({count})",
+      "coveredIn": "Traité dans <guide>{title}</guide>"
     },
     "releaseStatus": {
       "planned": "Planifiée",
       "shipped": "Déployée",
-      "unscheduled": "Non planifiée"
+      "unscheduled": "Non planifiée",
+      "tentative": "À déterminer"
     },
     "clients": {
       "title": "Clients pris en charge",
@@ -135,7 +139,13 @@
       "notActivated": "Non activée",
       "active": "Active",
       "liveInEpoch": "En ligne dans l'epoch {epoch}",
-      "unavailable": "Indisponible"
+      "unavailable": "Indisponible",
+      "notify": "Recevez une notification dès qu'une feature gate est activée : <link>FeatureGates sur Telegram</link>."
+    },
+    "keyFacts": {
+      "whatThisMeans": "Ce que cela signifie",
+      "mainnetAdoption": "Date à laquelle les validators sont invités à exécuter cette version du client sur le mainnet. Ses fonctionnalités ne sont pas encore actives.",
+      "expectedActivation": "Date au plus tôt à laquelle les activations de fonctionnalités commencent sur le mainnet. Les développeurs du protocole fixent les dates exactes, et elles peuvent être repoussées."
     }
   }
 }

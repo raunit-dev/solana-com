@@ -1,0 +1,1271 @@
+---
+title: "Starknet Geliştiricileri için Eksiksiz Solana Geliştirme Rehberi"
+sidebarTitle: "Eksiksiz rehber"
+description: "Starknet üzerindeki Cairo kontratlarını, yerel hesap soyutlamasını, ücretleri ve araçları Solana ile eşleştirin ve bir Cairo kontratını adım adım Anchor'a taşıyın."
+type: guide
+---
+
+Cairo zaten Rust'a benziyor ve Starknet zaten bir kontratın kodunu örneklerinden ayırıyor. Bu rehber kontratlarınızı, hesaplarınızı, ücretlerinizi ve araçlarınızı Solana ile eşleştirir ve bir Cairo kontratını adım adım Anchor'a taşır.
+
+## Bir bakışta [#at-a-glance]
+
+Okurken bu tabloyu başvuru olarak kullanın. Her satır, bir Starknet kavramını Solana karşılığını ele alan bölüme bağlar.
+
+| Kavram | Starknet | Solana |
+| --- | --- | --- |
+| [Durum](#mental-model) | Her kontrat örneğinin içindeki depolama alanı | Programlara ait veri hesapları |
+| [Kod](#programs) | Bildirilmiş bir sınıf, örnekler olarak dağıtılır | Bir kez dağıtılan ve paylaşılan bir program |
+| [Dil](#language) | Cairo | Rust, genellikle Anchor ile |
+| [Kullanıcı hesabı](#accounts) | Kendi doğrulama mantığına sahip bir hesap kontratı | Bir keypair hesabı. Akıllı cüzdanlar birer programdır. |
+| [Sponsorlu ücretler](#accounts) | Bir paymaster hizmeti | Herhangi bir imzalayan ücreti ödeyen taraf olabilir |
+| [Depolama maliyeti](#state) | Her yazma işlemi için ödenir. Depolama alanı serbestçe büyür. | Hesap başına iade edilebilir bir depozito, baştan boyutlandırılır |
+| [Toplu işleme](#transactions) | Hesap kontratı üzerinden multicall | Tek bir işlemde birden fazla talimat |
+| [Hesaplama](#transactions) | Kanıtlanmış yürütme, gas ile ölçülür | İşlem başına en fazla 1,4 milyon hesaplama birimi |
+| [Ücretler](#transactions) | Kaynak sınırları, STRK ile ödenir | Temel ücret ve öncelik ücreti, SOL ile ödenir |
+| [İmzalar](/developers/docs/migrate-to-solana/starknet/cryptography) | Hesap kontratının doğruladığı her şey, genellikle Stark eğrisi ECDSA | Ed25519; secp256k1 ve secp256r1 için precompile'lar |
+| [Gizlilik](/developers/docs/migrate-to-solana/starknet/privacy) | Tongo, STRK20, Garaga | Confidential Balances, korumalı havuzlar, Sunspot |
+| [Kesinleşme](#network) | Bir geçerlilik kanıtı Ethereum'da yerleştiğinde kesinleşir | Yaklaşık 150 milisaniye |
+
+## Zihinsel model: programlar ve hesaplar [#mental-model]
+
+Hesap modeli en büyük değişikliktir. Bir Starknet kontrat örneği depolama alanını kendi adresinde tutar. Solana programı ise durumsuzdur: kendisi hiçbir şey saklamaz ve her talimat, okuduğu ve yazdığı hesapları dışarıdan alır.
+
+Her işlem hesaplarını önceden bildirdiği için çalışma zamanı, farklı hesaplara yazan işlemleri paralel olarak yürütür.
+
+<Columns cols={2}>
+<Card title="Starknet">
+
+**Counter kontratı**: Tek bir adres, sınıf karmasını (class hash) ve depolama alanını tutar.
+
+- **Sınıf**: `increment()`
+- **Depolama**: `count`
+
+</Card>
+<Card title="Solana">
+
+**Counter programı**: `increment` talimatı, durum yok
+
+şunlara sahiptir:
+
+- **Counter hesabı**: `count`: 3
+- **Counter hesabı**: `count`: 12
+- **Counter hesabı**: `count`: 40
+
+</Card>
+</Columns>
+
+<p className="sol-caption">Her iki zincirde de aynı sayaç. Tek bir Solana programı, istenen sayıda sayaç hesabına hizmet verebilir.</p>
+
+<CodeGroup>
+
+```cairo title="Cairo"
+#[starknet::interface]
+trait ICounter<TContractState> {
+    fn increment(ref self: TContractState);
+    fn get(self: @TContractState) -> u128;
+}
+
+#[starknet::contract]
+mod Counter {
+    use starknet::storage::{
+        StoragePointerReadAccess, StoragePointerWriteAccess,
+    };
+
+    #[storage]
+    struct Storage {
+        count: u128,
+    }
+
+    #[abi(embed_v0)]
+    impl CounterImpl of super::ICounter<ContractState> {
+        fn increment(ref self: ContractState) {
+            self.count.write(self.count.read() + 1);
+        }
+        fn get(self: @ContractState) -> u128 {
+            self.count.read()
+        }
+    }
+}
+```
+
+```rust title="Rust with Anchor"
+#[program]
+pub mod counter {
+    use super::*;
+
+    pub fn increment(ctx: Context<Increment>) -> Result<()> {
+        let counter = &mut ctx.accounts.counter;
+        counter.count = counter.count.checked_add(1).unwrap();
+        Ok(())
+    }
+}
+
+#[derive(Accounts)]
+pub struct Increment<'info> {
+    #[account(mut)]
+    pub counter: Account<'info, Counter>,
+}
+
+#[account]
+pub struct Counter {
+    pub count: u64,
+}
+```
+
+</CodeGroup>
+
+<Note>
+
+**Kodu örneklerden zaten ayırıyorsunuz**
+
+Starknet'te bir sınıfı bir kez bildirir ve onun birçok örneğini dağıtırsınız. Solana bu ayrımı bir adım daha ileri götürür: programı bir kez dağıtırsınız ve her örnek, programın sahip olduğu bir veri hesabıdır. Yeni bir örnek oluşturmak bir dağıtım değil, bir işlemdir.
+
+</Note>
+
+## Cairo'dan Rust'a [#language]
+
+Cairo, sözdiziminin ve sahiplik modelinin büyük kısmını Rust'tan ödünç alır; bu yüzden dil, geçişin en küçük kısmıdır. Çoğu Solana programı, hesap doğrulama ve serileştirme kodunu üreten [Anchor](https://www.anchor-lang.com/) ile Rust'ta yazılır.
+
+<Columns cols={2}>
+<Card title="Neler aynı kalır">
+
+- Trait'ler, generic'ler, `Option`, `Result` ve örüntü eşleme.
+- Sahiplik ve taşıma (move). Rust buna tam bir borrow checker ve yaşam süreleri (lifetime) ekler.
+- Öznitelik makroları: `#[starknet::contract]`, `#[program]` olur.
+
+</Card>
+<Card title="Neler değişir">
+
+- `felt252` yok. Sabit genişlikli tamsayılar ve bayt dizileri kullanın.
+- `#[storage]` struct'ı yok. Hesap türlerini siz tanımlar ve talimat başına listelersiniz.
+- Bileşen (component) yok. Kodu Rust crate'leri olarak paylaşın veya dağıtılmış bir programı çağırın.
+- Yürütme kanıtlanmaz. Hesaplama, hesaplama birimleriyle ölçülür ve işlem başına sınırlandırılır.
+
+</Card>
+</Columns>
+
+| Cairo | Solana'da Rust | Notlar |
+| --- | --- | --- |
+| `felt252` | `u64`, `[u8; 32]` | Değerin ihtiyaç duyduğu tamsayı veya bayt türünü seçin. |
+| `u256` | Token miktarları için `u64` | Token miktarları `u64`'tür. Bkz. [tokenlar](#tokens). |
+| `ContractAddress` | `Pubkey` | 32 baytlık bir adres. |
+| `ByteArray` | `String` | Hesap alanı sabittir, bu yüzden uzunluğu sınırlayın. |
+
+## Hesaplar ve cüzdanlar [#accounts]
+
+Her Starknet hesabı, `__validate__` ve `__execute__` işlevlerini çalıştıran bir sözleşmedir. Solana'da cüzdan, Ed25519 ile imzalayan bir keypair'dir ve işlem biçimi toplu işlemeyi ve ücret sponsorluğunu kapsar. Oturum anahtarları ve passkey'ler gibi özel imzalama kuralları bir [akıllı cüzdan programında](/developers/docs/migrate-to-solana/ethereum/standards/erc4337) bulunur.
+
+| Starknet'te | Solana'da | Notlar |
+| --- | --- | --- |
+| Multicall | Tek işlemde birden fazla talimat | Atomiktir, hesap sözleşmesi gerekmez. |
+| Paymaster (SNIP-29) | [Ücret ödeyen](/developers/docs/core/fees/fee-sponsorship) | Herhangi bir imzalayan ödeyebilir. [Kora](/developers/docs/tools/kora), sponsorluğu hizmet olarak sunar ve ücretleri SPL token'larla kabul eder. |
+| Outside execution (SNIP-9) | [Kısmi imzalama](/developers/docs/core/transactions/partial-signing) | Kullanıcı imzalar; bir relayer ücret ödeyen imzasını ekler ve blockhash süresi dolmadan önce gönderir. |
+| Oturum anahtarları | Bir akıllı cüzdan veya oturum programı | [Swig](https://build.onswig.com), oturum yetkililerine sahiptir. [MagicBlock oturum anahtarları](https://docs.magicblock.gg/pages/tools/session-keys/introduction), geçici bir anahtarı yalnızca programınızla sınırlar. |
+| Passkey'ler | [secp256r1 precompile](/developers/docs/core/programs/precompiles) | Bir cüzdan programı, passkey imzasını onchain doğrular. |
+| Multisig ve koruyucular | Bir multisig programı | [Squads](https://developers.squads.so) yaygın tercihtir. |
+| Hesap dağıtımı | Yok | Yeni bir keypair hemen imzalayabilir. SOL'e yalnızca kendi ücretlerini veya rent'ini ödemek için ihtiyaç duyar. |
+| Tipli veri imzalama (SNIP-12) | Offchain mesaj imzalama | Kalıp için [EIP-712 kılavuzuna](/developers/docs/migrate-to-solana/ethereum/standards/eip712) bakın. |
+
+### Çağrıları toplu yapın ve ücreti sponsor edin
+
+Bu örnek, Starknet'te paymaster üzerinden yapılan bir multicall'un yaptığını yapar: `feePayer` öder ve tek bir işlem iki talimat taşır. İçe aktarmaları ve kurulumu gösteren [ücret sponsorluğu](/developers/docs/core/fees/fee-sponsorship) örneğinden kısaltılmıştır.
+
+```typescript
+// The fee payer signs and pays for every transaction this client sends
+const client = await createClient()
+  .use(payer(feePayer))
+  .use(solanaRpc({ rpcUrl, rpcSubscriptionsUrl }))
+  .use(tokenProgram());
+
+// Two instructions in one atomic transaction: create a mint, then mint to the sender
+const createMintIx = await client.token.instructions.createMint({
+  newMint: mint,
+  decimals: 2,
+  mintAuthority: sender.address,
+});
+const mintToSenderIx = await client.token.instructions.mintToATA({
+  mint: mint.address,
+  owner: sender.address,
+  mintAuthority: sender,
+  amount: 100n,
+  decimals: 2,
+});
+
+await client.sendTransaction([createMintIx, mintToSenderIx]);
+```
+
+### Ücretlerin yanı sıra rent'i de sponsor edin
+
+Bir Starknet paymaster'ı işlemin tamamını karşılar. Bir Solana ücret ödeyeni yalnızca işlem ücretini karşılar. Bir talimatın oluşturduğu hesabın rent'i, `payer = …` içinde belirtilen hesaptan gelir. Bu hesap kullanıcıysa, SOL'ü olmayan bir kullanıcı talimatı çağıramaz. Programda talimata ayrı bir payer hesabı verin; böylece bir sponsor onun adına imzalayabilir:
+
+```rust
+#[derive(Accounts)]
+pub struct OpenPosition<'info> {
+    // Pays rent for the accounts this instruction creates. A sponsor can sign here.
+    #[account(mut)]
+    pub payer: Signer<'info>,
+
+    // The position belongs to the user, who signs but pays nothing
+    pub user: Signer<'info>,
+
+    #[account(
+        init,
+        payer = payer,
+        space = 8 + Position::INIT_SPACE,
+        seeds = [b"position", user.key().as_ref()],
+        bump
+    )]
+    pub position: Account<'info, Position>,
+
+    pub system_program: Program<'info, System>,
+}
+```
+
+### Relayer üzerinden iletilen ve önceden imzalanan eylemler
+
+Starknet'te bir relayer, outside execution ile kullanıcı adına işlem yapar veya bir sözleşmenin kontrol ettiği SNIP-12 mesajını gönderir. Solana'da seçimi kullanıcının neyi imzaladığına göre yapın: kesin bir işlem mi, yoksa programınızın kontrol ettiği bir niyet (intent) mi.
+
+| Starknet'te | Solana'da | Kullanıcının imzaladığı şey |
+| --- | --- | --- |
+| Kullanıcı çevrimiçiyken outside execution | [Kısmi imzalama](/developers/docs/core/transactions/partial-signing) | Kesin işlem. İmza, blockhash ile birlikte yaklaşık 30 saniye sonra sona erer. |
+| Şimdi imzalanıp sonra gönderilen işlem | [Durable nonce'lar](/developers/docs/core/transactions/durable-nonces) | Kesin işlem. Nonce hesabı ilerleyene kadar geçerli kalır. |
+| Bir sözleşmenin kontrol ettiği SNIP-12 mesajı, örneğin bir permit veya emir | [Ed25519 precompile](/developers/docs/migrate-to-solana/starknet/cryptography#verify-in-program) | Bir işlem değil, bir niyet. İşlemi relayer oluşturur; programınız mesajı, bir son kullanma süresini ve tekrar oynatmayı engelleyen bir nonce'u veya kaydı kontrol eder. |
+
+<Warning>
+
+**Anahtarlar ve adresler taşınmaz**
+
+Starknet adresleri bir sınıf hash'inden türetilir, Solana cüzdanları ise Ed25519 keypair'leridir. Kullanıcılarınızın yeni cüzdanlara ihtiyacı olacak, bu yüzden bakiyelerini nasıl talep edeceklerini planlayın. Bkz. [token'ınızı ve kullanıcılarınızı taşıma](#move-token-and-users).
+
+</Warning>
+
+## Programlar ve dağıtım [#programs]
+
+[Program](/developers/docs/core/programs), çalıştırılabilir kod tutan bir hesaptır. Constructor'ı ve storage'ı yoktur. Her talimat okuduğu ve yazdığı hesapları belirtir, runtime da bunları programa iletir:
+
+<Steps>
+<Step title="Talimat gelir">
+
+Bir program ID'si, bir hesap listesi ve bir bayt dizisi olan instruction data belirtir.
+
+</Step>
+<Step title="Runtime hesapları yükler">
+
+Runtime imzaları kontrol eder ve talimatın listelediği her hesabı yükler.
+
+</Step>
+<Step title="Program çalışır">
+
+Tek bir giriş noktası; program ID'sini, hesapları ve instruction data'yı alır.
+
+</Step>
+<Step title="Değişiklikler kalıcı hale getirilir">
+
+Runtime, hesap değişikliklerini yalnızca tüm talimatlar başarılı olursa tutar.
+
+</Step>
+</Steps>
+
+<p className="sol-caption">Runtime'ın bir talimatı nasıl yürüttüğü.</p>
+
+### Dağıtım
+
+Starknet'te önce bir sınıf bildirir, sonra bir örnek dağıtırsınız. Solana'da programı bir kez dağıtır ve bir program ID'si alırsınız. Mainnet'e dağıtmadan önce yerel bir validator'da veya Devnet'te test edin.
+
+Dağıtım için fonlanmış bir keypair gerekir, çünkü sncast bir hesap ister. `solana-keygen new` ile bir tane oluşturun ve Devnet'te [Solana Faucet](https://faucet.solana.com) üzerinden fonlayın. Bkz. [programları dağıtma](/developers/docs/programs/deploying).
+
+<CodeGroup>
+
+```bash title="Starknet"
+scarb build
+
+# Declare the class, then deploy an instance of it
+sncast --account my_account declare \
+  --network sepolia \
+  --contract-name Counter
+sncast --account my_account deploy \
+  --network sepolia \
+  --class-hash <CLASS_HASH>
+```
+
+```bash title="Solana"
+anchor build
+
+# Deploy the program once
+anchor program deploy --provider.cluster devnet
+```
+
+</CodeGroup>
+
+### Yükseltme
+
+Bir Starknet kontratı `replace_class` çağırarak kendini yükseltir. Bir Solana programında ise yükseltme yetkisi (upgrade authority) vardır; bu, aynı program ID'sine yeni kod dağıtmasına izin verilen bir adrestir. Yükseltmek için yeniden dağıtın. Hesap verileri değişmez, bu nedenle bir düzen değişirse mevcut hesapların nasıl taşınacağını planlayın.
+
+Bir yükseltme, programın sahip olduğu tüm hesapların kodunu değiştirir. Starknet örnekleriniz birbirinden bağımsız yükseltiliyorsa yetkiyi kimin tutacağını belirleyin.
+
+Bir programı değiştirilemez yapmak için yetkiyi kaldırın:
+
+```bash
+solana program set-upgrade-authority <PROGRAM_ADDRESS> --final
+```
+
+### Factory'ler
+
+Bir Cairo factory'si, her havuz, piyasa veya kullanıcı için bir kontrat oluşturmak üzere `deploy_syscall` veya Universal Deployer'ı çağırır. Solana'da bu, bir PDA'da hesap oluşturan bir talimata (instruction) dönüşür. Adres seed'lerden türetilir; böylece Starknet'teki counterfactual adreste olduğu gibi, adresi hesap var olmadan önce de hesaplayabilirsiniz.
+
+Bir factory ve dağıttığı kontrat genellikle tek bir program olur. Kontratların farklı yükseltme yetkilerine ihtiyacı varsa onları ayrı programlarda tutun.
+
+Her oluşturma işleminin yazdığı ortak bir kayıt defterinden veya sayaçtan kaçının. Aynı hesaba yazan işlemler birbiri ardına çalışır; dolayısıyla yazılabilir tek bir hesap tüm oluşturma işlemlerini sıraya dizer. İstemciler bunun yerine örnekleri `getProgramAccounts` ile veya bir indeksleyici aracılığıyla listeleyebilir.
+
+## Durum ve depolama [#state]
+
+Starknet depolaması, siz yazdıkça büyüyen bir anahtar-değer eşlemesidir. Solana durumu hesaplarda tutulur ve her hesabın boyutunu oluştururken siz seçersiniz.
+
+<Columns cols={2}>
+<Card title="Starknet depolaması">
+
+- Bir kontrat yeni bir slota yazdığında büyür.
+- Her yazma işlemi işlem ücretiyle ödenir.
+- Depozito olmadan ve maliyeti geri almanın bir yolu olmadan zincir üstünde kalır.
+- `StorePacking`, değerleri daha az slota sığdırarak ücretten tasarruf sağlar.
+
+</Card>
+<Card title="Solana hesapları">
+
+- Boyutları sabittir; oluşturulurken belirlenir ve yalnızca açık bir yeniden boyutlandırmayla değişir.
+- Boyutlarıyla orantılı bir [rent](/developers/docs/core/rent) depozitosu tutarlar.
+- Program onları kapattığında depozitoyu size iade ederler.
+- Yalnızca sahibi olan program tarafından yazılabilirler.
+
+</Card>
+</Columns>
+
+<Columns cols={3}>
+<Card title="Maksimum hesap boyutu">
+
+**10 MiB.** Hesap başına. Bir program istediği sayıda hesaba sahip olabilir.
+
+</Card>
+<Card title="Talimat başına büyüme">
+
+**10.240 bayt.** Bir hesabın tek bir talimatta büyüyebileceği en yüksek miktar.
+
+</Card>
+<Card title="Depozito">
+
+**İade edilebilir.** Talimatın ödeyici olarak belirttiği hesap öder; çoğunlukla bu kullanıcıdır.
+
+</Card>
+</Columns>
+
+### Hesap tasarlama
+
+- **Kullanıcı veya pozisyon başına bir hesap.** Farklı hesaplara yazan işlemler paralel çalışır.
+- **Sınırsız koleksiyon olmasın.** Sonsuza dek büyüyen bir liste tek bir hesaba sığmaz. Her öğeye kendi hesabını verin.
+- **Kimin ödeyeceğine karar verin.** Bir talimatın ödeyicisi, oluşturduğu hesapların depozitosunu karşılar. İşlem ücreti ödeyicisi (fee payer) karşılamaz; bu yüzden sponsorlu bir kullanıcı için sponsorun ödeyici olması gerekir. Bkz. [ücretlerin yanı sıra rent'i de sponsorlayın](#accounts).
+- **Artık ihtiyaç duymadığınız hesapları kapatın.** Bir hesabı kapatmak depozitosunu iade eder.
+- **Büyük düzenler için zero-copy kullanın.** Anchor'ın [zero-copy hesapları](https://www.anchor-lang.com/docs/features/zero-copy), büyük hesapları seri durumdan çıkarmadan okur.
+
+## İşlemler, ücretler ve limitler [#transactions]
+
+Bir Solana [işlemi](/developers/docs/core/transactions), bir veya daha fazla talimatı, bunları yetkilendiren imzalarla birlikte paketler. Her talimat bir programı çağırır ve okuduğu ile yazdığı hesapları listeler.
+
+<Columns cols={2}>
+<Card title="Starknet işlemi">
+
+- Göndericinin hesap kontratı üzerinden çalışır.
+- Hesabın sıralı nonce değerine göre sıralanır.
+- L1 gas, L2 gas ve L1 veri gas'i için kaynak sınırları belirler.
+- Ücretleri STRK ile öder. Diğer tokenlar için bir paymaster gerekir.
+
+</Card>
+<Card title="Solana işlemi">
+
+- Birden fazla talimat ve birden fazla imzacı taşır.
+- Yakın tarihli bir blockhash kullanır ve 150 blok, yaklaşık 30 saniye sonra geçerliliğini yitirir.
+- Yürütmeden önce okuduğu veya yazdığı her hesabı listeler.
+- Ücretleri SOL ile öder. Ücret ödeyicisinin kullanıcı olması gerekmez.
+
+</Card>
+</Columns>
+
+<Columns cols={3}>
+<Card title="Temel ücret">
+
+**5.000 lamport.** İmza başına alınır. 1 SOL, 1.000.000.000 lamport'tur.
+
+</Card>
+<Card title="Öncelik ücreti">
+
+**İsteğe bağlı.** Compute unit limiti ile belirlediğiniz fiyatın çarpımıdır. Bahşiş rolünü üstlenir.
+
+</Card>
+<Card title="Rent">
+
+**İade edilebilir depozito.** Bir talimat hesap oluşturduğunda ödenir. Bkz. [durum ve depolama](#state).
+
+</Card>
+</Columns>
+
+### Tasarımda dikkate alınacak sınırlar
+
+Solana, her işlemi bayt ve hesaplama birimi cinsinden sınırlar. Güncel değerleri [hesaplama bütçesi](/developers/docs/core/fees/compute-budget) referansında doğrulayın.
+
+<Columns cols={3}>
+<Card title="İşlem boyutu">
+
+**1.232 bayt.** v1 işlem biçiminde 4.096 bayt.
+
+</Card>
+<Card title="İşlem başına hesaplama">
+
+**1,4 milyon hesaplama birimi.** Daha fazlasını isteyene kadar varsayılan değer talimat başına 200.000'dir.
+
+</Card>
+<Card title="Talimat yığını derinliği">
+
+**5.** Üst düzey talimat artı diğer programlara yapılan dört iç içe çağrı. [SIMD-0268](/developers/docs/core/cpi/cpi-execution) ile sınır 9'dur.
+
+</Card>
+</Columns>
+
+### Ağır hesaplama
+
+Kanıtlanmış yürütme, Starknet'te uzun hesaplamaları uygun maliyetli kılar; bu yüzden AMM matematiği ve oyun mantığı çoğu zaman tamamen zincir üzerinde çalışır. En ağır fonksiyonunuzu hesaplama sınırına karşı erkenden kontrol edin:
+
+- **Ölçün.** İşlem günlükleri kullanılan hesaplama birimlerini bildirir, [Mollusk](/developers/docs/programs/testing/mollusk) ise bunları testlerde kıyaslar.
+- **İşi bölün.** Uzun bir döngüyü birkaç işleme yayın ve ilerlemeyi bir hesapta saklayın.
+- **Zincir dışında hesaplayın, zincir üzerinde doğrulayın.** Hesaplamayı tekrarlamak yerine bir imzayı, bir Merkle kanıtını veya sıfır bilgi kanıtını kontrol edin.
+- **Tam sayı matematiği kullanın.** Kayan noktalı sayılar yazılımla emüle edilir, bu yüzden sabit noktalı tam sayılar kullanın. `u128`'den geniş değerler için [spl-math](https://docs.rs/spl-math) gibi bir crate'ten 256 bitlik bir tam sayı türü kullanın.
+
+Tam liste için [program sınırlamaları](/developers/docs/programs/limitations) bölümüne bakın.
+
+## Solana'da Cairo kalıpları [#patterns]
+
+Cairo deyimlerinin çoğunun Solana'da bir karşılığı vardır. Taşımayı planladığınız bir kontratı okurken bu haritayı kullanın.
+
+| Cairo | Solana | Nasıl eşleşir |
+| --- | --- | --- |
+| `Map<K, V>` | Program Derived Address'ler | Her anahtar için seed'lerden bir hesap adresi türetin ve değeri o hesapta saklayın. Olmayan bir anahtar sıfır olarak okunur, ancak bir PDA'ya yazmadan önce var olmalıdır. Onu `init` ile veya `init_if_needed` ile oluşturun; ilk durumu yazmadan önce hesabın yeni olduğunu kontrol edin. Bkz. [PDA hesapları](/developers/docs/core/pda/pda-accounts). |
+| Depolama `Vec` | Sınırlı bir liste, sayfalar veya öğe başına bir hesap | Bir hesap sınırsız büyüyemez. Sabit azami uzunluktaki bir listeyi tek hesapta tutun, sayfa hesaplarına bölün, hesabı Anchor'ın `realloc` işleviyle büyütün veya her öğeye kendi PDA'sını verin. İstemciler öğe başına hesapları, bunları belirli bir sırayla döndürmeyen [`getProgramAccounts`](/developers/docs/rpc/http/getprogramaccounts) ile listeler; bu yüzden sıra önemliyse her hesapta bir dizin saklayın. |
+| `StorePacking` | Her değere göre boyutlandırılmış alan türleri | Anchor'ın varsayılan Borsh serileştirmesi hesap alanlarını boşluk bırakmadan art arda yazar, bu yüzden paketlenecek slot yoktur. Zero-copy hesaplar, hizalama dolgusu ekleyebilen bir C düzeni kullanır. Hesap boyutu rent depozitosunu belirler, bu yüzden her değere sığan en küçük türü seçin. |
+| `get_caller_address()` | `Signer` hesapları | Gerekli her imzalayanı bir hesap olarak listeleyin ve kontrol edin. Bir işlemde birden fazla imzalayan olabilir. |
+| `#[constructor]` | Bir initialize talimatı | Programın hesaplarını ayrılmış bir talimatta oluşturup doldurun ve talimatın iki kez çalışmasını engelleyin. |
+| `OwnableComponent` | İmzalayan ve adres kontrolleri | Yetkilinin adresini bir hesapta saklayın ve bu adresin imzalamasını zorunlu kılın. |
+| Dispatcher'lar | Cross-Program Invocations | Başka bir programı ihtiyaç duyduğu hesaplarla çağırın. İşlem bunların hepsini listelemelidir. Bir program kendi PDA'ları adına imzalayabilir; elindeki token'ları bu şekilde taşır. |
+| `replace_class` | Yükseltme yetkisi | Yeni kodu aynı program ID'sine dağıtın veya programı değiştirilemez yapmak için yetkiyi kaldırın. Tek bir yetki, programın sahip olduğu tüm hesaplar için kodu yükseltir. |
+| `self.emit(...)` | Anchor `emit!` | [Olaylar](/developers/docs/programs/anchor-events) işlem günlüklerine yazılır ve dizinlenmiş `#[key]` alanları yoktur. Zincir üzerinde anahtara göre sorgu yoktur, bu yüzden günlükleri dizinleyin veya hesap durumunu okuyun. |
+| View fonksiyonları | İstemci tarafında hesap okumaları | Hesap verileri herkese açıktır. Programı çağırmadan RPC üzerinden alıp çözümleyin. Durumdan ve zamandan hesaplanan bir değer için matematiği istemcide tekrarlayın veya değeri döndüren bir talimatı simüle edin. |
+| Reentrancy korumaları | Hesap ve CPI doğrulaması | Runtime, bir programın başka bir program üzerinden yeniden çağrılmasını engeller. Size verilen hesapları ve program ID'lerini doğrulayın. |
+| `assert(cond, 'msg')` | `require!` ve `#[error_code]` | Bir hata enum'u tanımlayın ve varyantlarını döndürün. Başarısız bir instruction tüm işlemi geri alır. |
+| `get_block_timestamp()` | `Clock` sysvar'ı | Zamanı `Clock::get()?.unix_timestamp` ile okuyun; slot değerini de aynı struct'tan okuyabilirsiniz. Zaman damgası `i64` türündedir, Cairo'da ise `u64`'tür. |
+| `deploy_syscall` | Bir PDA oluşturan instruction | Kontrat yerine her havuz veya piyasa için bir hesap oluşturun. |
+| Kütüphane çağrıları | Paylaşılan bir Rust crate'i | Bir CPI her zaman çağrılan programın bağlamında çalışır. Mantığı kendi durumunuz (state) üzerinde yeniden kullanmak için onu programınıza derleyin. |
+| SRC5 introspection | Program ID ve sahip (owner) kontrolleri | Programlar arayüzlerini bildirmez. Çağırdığınız program ID'sini ve her hesabın sahibini kontrol edin. |
+| `#[l1_handler]` | Bir köprü (bridge) veya mesajlaşma programı | Solana bir layer 1 olduğundan mesaj gönderilecek bir L1 yoktur. Zincirler arası çağrılar bir mesajlaşma protokolü üzerinden yapılır. |
+
+### Map'ler PDA'ya dönüşür
+
+[Program Derived Address (PDA)](/developers/docs/core/pda), `Map`'in sağladığı anahtar-değer aramasını size sunar. seed'ler anahtardır, türetilen adresteki hesap ise değeri tutar.
+
+seed seçimi, programı çağıran istemciyi de etkiler. [Codama](/developers/docs/programs/codama/clients) ile oluşturulan bir TypeScript istemcisi, her seed instruction'ın hesaplarından veya argümanlarından geliyorsa bir PDA'nın adresini çağıran adına türetir. Bir seed, bir hesapta saklanan bir alanı okuyorsa, oluşturulan istemci hesap verisini getirmediği için çağıran adresi kendi kodunda türetir.
+
+<CodeGroup>
+
+```cairo title="Cairo"
+#[storage]
+struct Storage {
+    balances: Map<ContractAddress, u256>,
+}
+
+// write
+self.balances.entry(get_caller_address()).write(amount);
+// read
+self.balances.entry(address).read()
+```
+
+```rust title="Rust with Anchor"
+#[account(
+    init,
+    payer = signer,
+    space = 8 + Balance::INIT_SPACE,
+    seeds = [b"balance", signer.key().as_ref()],
+    bump
+)]
+pub balance: Account<'info, Balance>,
+```
+
+</CodeGroup>
+
+### Dispatcher'lar CPI'a dönüşür
+
+[Cross-Program Invocation (CPI)](/developers/docs/core/cpi), bir programın başka bir programı çağırmasıdır. Burada token transferi, ERC20 dispatcher'ı yerine Token Program üzerinden yapılır.
+
+<CodeGroup>
+
+```cairo title="Cairo"
+let token = IERC20Dispatcher { contract_address: token_address };
+token.transfer_from(get_caller_address(), recipient, amount);
+```
+
+```rust title="Rust with Anchor"
+let cpi_accounts = TransferChecked {
+    from: ctx.accounts.from.to_account_info(),
+    mint: ctx.accounts.mint.to_account_info(),
+    to: ctx.accounts.to.to_account_info(),
+    authority: ctx.accounts.owner.to_account_info(),
+};
+let cpi_ctx = CpiContext::new(ctx.accounts.token_program.key(), cpi_accounts);
+token_interface::transfer_checked(cpi_ctx, amount, ctx.accounts.mint.decimals)?;
+```
+
+</CodeGroup>
+
+### Token tutan kontratlar
+
+Bir Cairo kontratı, token'ları kendi adresinde ERC20 bakiyesi olarak tutar. Solana'da programın token'ları, authority'si bir PDA olan bir token account içinde durur. Token Program her token account'un sahibidir, authority ise bakiyeyi kimin hareket ettirebileceğine karar verir. Token göndermek için program, seed'lerini `CpiContext::new_with_signer`'a ileterek PDA adına imzalar. Bkz. [PDA imzalayıcılarıyla CPI'lar](/developers/docs/core/cpi/cpi-with-pda).
+
+<CodeGroup>
+
+```cairo title="Cairo"
+// The contract holds tokens at its own address and sends them out
+let token = IERC20Dispatcher { contract_address: self.token.read() };
+assert(token.transfer(recipient, amount), 'Transfer failed');
+```
+
+```rust title="Rust with Anchor"
+// Same transfer as above, but the vault PDA is the authority and the program signs for it
+let mint_key = ctx.accounts.mint.key();
+let signer_seeds: &[&[&[u8]]] = &[&[b"vault", mint_key.as_ref(), &[ctx.accounts.vault.bump]]];
+let cpi_accounts = TransferChecked {
+    from: ctx.accounts.vault_tokens.to_account_info(),
+    mint: ctx.accounts.mint.to_account_info(),
+    to: ctx.accounts.recipient_tokens.to_account_info(),
+    authority: ctx.accounts.vault.to_account_info(), // the PDA, not a user
+};
+let cpi_ctx = CpiContext::new_with_signer(
+    ctx.accounts.token_program.key(),
+    cpi_accounts,
+    signer_seeds, // the PDA's seeds stand in for its signature
+);
+token_interface::transfer_checked(cpi_ctx, amount, ctx.accounts.mint.decimals)?;
+```
+
+</CodeGroup>
+
+İşlemi kimin oluşturduğu, hangi hesapların iletileceğini seçer; bu yüzden instruction'ın hesap struct'ı her birini kontrol eder. Burada vault, türetilmiş adresinde bulunmalı ve imzalayana ait olmalı; token account ise ilgili mint için vault'un kendi hesabı olmalıdır. Hedefi de aynı şekilde kontrol edin, örneğin `token::mint` ile. Bkz. Anchor'ın [hesap kısıtlamaları](https://www.anchor-lang.com/docs/references/account-constraints).
+
+```rust
+#[derive(Accounts)]
+pub struct Withdraw<'info> {
+    pub authority: Signer<'info>,
+
+    // The vault sits at the address its seeds derive, and only its authority can withdraw
+    #[account(
+        seeds = [b"vault", mint.key().as_ref()],
+        bump = vault.bump,
+        has_one = authority,
+        has_one = mint,
+    )]
+    pub vault: Account<'info, Vault>,
+
+    pub mint: InterfaceAccount<'info, Mint>,
+
+    // The vault's own token account for this mint
+    #[account(
+        mut,
+        associated_token::mint = mint,
+        associated_token::authority = vault,
+        associated_token::token_program = token_program,
+    )]
+    pub vault_tokens: InterfaceAccount<'info, TokenAccount>,
+
+    // The destination token account and the token program follow
+}
+```
+
+### Değer hesaplayan view'lar
+
+Starknet'te bir istemci, herhangi bir view'u `starknet_call` ile okur: node, fonksiyonu işlem olmadan mevcut durum üzerinde çalıştırır. Solana'da bunun bir karşılığı yoktur. Hesap verisi herkese açıktır, bu yüzden saklanan bir değeri okumak için program çağrısı gerekmez; ancak bir program yalnızca bir işlemin içinde instruction olarak çalışır. Durumdan ve mevcut zamandan türetilen bir değer, örneğin hak edilmiş (vested) miktar, hiçbir hesapta güncel tutulmaz; bu yüzden iki seçeneğiniz vardır:
+
+- **Hesaplamayı istemcide tekrarlayın.** Hesapları getirin ve değeri hesaplayın. Tek bir hesap okuması yeterlidir, ancak program ile istemcinin aynı formülü kullanmaya devam etmesi gerekir.
+- **Değeri döndüren bir instruction'ı simüle edin.** Mantık programda kalır. İstemci instruction'ı bir işleme sarar ve simüle eder; bu simülasyon ücret almaz, hiçbir durumu değiştirmez ve imza kontrollerini atlar, dolayısıyla istemcinin imzalaması gerekmez.
+
+Örnekler ikinci seçeneği gösterir. Programda bir instruction, Cairo view'unun yaptığını yapar ve değeri döndürür. İstemcide simülasyon, `starknet_call`'un yerini alır. Dönüş verisini çözmeden önce sonuçta hata olup olmadığını kontrol edin. Runtime, dönüş verisinin sondaki sıfır baytlarını atar ve tüm baytlar sıfırsa veriyi tamamen boş bırakır; bu yüzden veriyi sıfırlarla tam uzunluğuna kadar tamamlayın:
+
+<CodeGroup>
+
+```cairo title="Cairo"
+// A view: self is a read-only snapshot, and clients call it with starknet_call
+fn vested_amount(self: @ContractState) -> u256 {
+    let now = get_block_timestamp();
+    let start = self.start.read();
+    let duration = self.duration.read();
+    let elapsed = if now <= start { 0 } else { core::cmp::min(now - start, duration) };
+    self.total.read() * elapsed.into() / duration.into()
+}
+```
+
+```rust title="Rust with Anchor"
+// Anchor returns the value as the transaction's return data
+pub fn vested_amount(ctx: Context<VestedAmount>) -> Result<u64> {
+    let schedule = &ctx.accounts.schedule;
+    let now = Clock::get()?.unix_timestamp;
+    let elapsed = now.saturating_sub(schedule.start).clamp(0, schedule.duration);
+    let vested = (schedule.total as u128)
+        .checked_mul(elapsed as u128)
+        .and_then(|x| x.checked_div(schedule.duration as u128))
+        .ok_or(VestingError::MathOverflow)?;
+    Ok(vested as u64)
+}
+```
+
+</CodeGroup>
+
+<CodeGroup>
+
+```typescript title="starknet.js"
+// starknet_call runs the view without a transaction or a signature
+const vesting = new Contract({ abi, address: vestingAddress, providerOrAccount: provider });
+const vested = await vesting.call("vested_amount");
+```
+
+```typescript title="TypeScript with Kit"
+// Simulation skips signature checks, so compile the message without signing it.
+// Use any funded address as the fee payer. A simulation charges nothing.
+const message = pipe(
+  createTransactionMessage({ version: 0 }),
+  (m) => setTransactionMessageFeePayer(feePayerAddress, m),
+  (m) => setTransactionMessageLifetimeUsingBlockhash(latestBlockhash, m),
+  (m) => appendTransactionMessageInstructions([vestedAmountInstruction], m),
+);
+const { value } = await rpc
+  .simulateTransaction(getBase64EncodedWireTransaction(compileTransaction(message)), {
+    encoding: "base64",
+  })
+  .send();
+if (value.err) {
+  throw new Error("Simulation failed: " + JSON.stringify(value.err));
+}
+const returnData = value.returnData;
+if (returnData && returnData.programId !== VESTING_PROGRAM_ADDRESS) {
+  throw new Error("Return data came from another program");
+}
+// Trailing zero bytes are dropped, so pad to the u64's 8 bytes. No return data means 0.
+const bytes = new Uint8Array(8);
+if (returnData) bytes.set(getBase64Encoder().encode(returnData.data[0]));
+const vested = getU64Decoder().decode(bytes);
+```
+
+</CodeGroup>
+
+## Bir Cairo kontratını taşıma [#port-a-contract]
+
+Bu rehber, küçük bir oylama kontratını Solana'ya taşır. Cairo sürümü sahibi, bir aday kümesini ve aday başına oy sayısını saklar. Yalnızca sahip aday ekleyebilir, herkes oy verebilir:
+
+```cairo
+#[starknet::interface]
+pub trait IVoting<TContractState> {
+    fn add_candidate(ref self: TContractState, name: felt252);
+    fn vote(ref self: TContractState, name: felt252);
+    fn votes(self: @TContractState, name: felt252) -> u64;
+}
+
+#[starknet::contract]
+mod Voting {
+    use starknet::storage::{
+        Map, StoragePathEntry, StoragePointerReadAccess,
+        StoragePointerWriteAccess,
+    };
+    use starknet::{ContractAddress, get_caller_address};
+
+    #[storage]
+    struct Storage {
+        owner: ContractAddress,
+        is_candidate: Map<felt252, bool>,
+        votes: Map<felt252, u64>,
+    }
+
+    #[constructor]
+    fn constructor(ref self: ContractState, owner: ContractAddress) {
+        self.owner.write(owner);
+    }
+
+    #[abi(embed_v0)]
+    impl VotingImpl of super::IVoting<ContractState> {
+        fn add_candidate(ref self: ContractState, name: felt252) {
+            assert(get_caller_address() == self.owner.read(), 'Only owner');
+            self.is_candidate.entry(name).write(true);
+        }
+
+        fn vote(ref self: ContractState, name: felt252) {
+            assert(self.is_candidate.entry(name).read(), 'Unknown candidate');
+            let count = self.votes.entry(name).read();
+            self.votes.entry(name).write(count + 1);
+        }
+
+        fn votes(self: @ContractState, name: felt252) -> u64 {
+            self.votes.entry(name).read()
+        }
+    }
+}
+```
+
+<Steps>
+<Step title="Fonksiyonları talimatlarla eşleyin">
+
+Yapıcı fonksiyon `initialize` olur, iki harici fonksiyon da talimata dönüşür. Her biri, hesaplarını listeleyen bir bağlam (context) alır. `add_candidate` fonksiyonunun gövdesi boştur, çünkü tüm işi bağlamı yapar.
+
+```rust
+#[program]
+pub mod voting {
+    use super::*;
+
+    pub fn initialize(ctx: Context<Initialize>) -> Result<()> {
+        ctx.accounts.config.owner = ctx.accounts.owner.key();
+        Ok(())
+    }
+
+    pub fn add_candidate(_ctx: Context<AddCandidate>, _name: String) -> Result<()> {
+        Ok(())
+    }
+
+    pub fn vote(ctx: Context<Vote>, _name: String) -> Result<()> {
+        let candidate = &mut ctx.accounts.candidate;
+        candidate.votes = candidate.votes.checked_add(1).unwrap();
+        Ok(())
+    }
+}
+```
+
+</Step>
+<Step title="Durumu tutan hesapları tanımlayın">
+
+`owner` depolama değişkeni bir `Config` hesabına dönüşür. İki map, aday başına tek bir `Candidate` hesabında birleşir. `InitSpace`, her hesabın kaç bayta ihtiyaç duyduğunu hesaplar.
+
+```rust
+#[account]
+#[derive(InitSpace)]
+pub struct Config {
+    pub owner: Pubkey,
+}
+
+#[account]
+#[derive(InitSpace)]
+pub struct Candidate {
+    pub votes: u64,
+}
+```
+
+</Step>
+<Step title="Yapıcı fonksiyonu değiştirin">
+
+`init`, config hesabını bir PDA'da oluşturur ve `payer`, bu hesabın rent depozitosunu öder. Sabit seed'lere sahip bir PDA yalnızca bir kez oluşturulabilir, bu yüzden `initialize` iki kez çalışamaz. Yapıcı fonksiyondan farklı olarak onu ilk çağıran herkes olabilir; bu yüzden dağıtımdan hemen sonra çağırın ya da imzalayanı bilinen bir adresle karşılaştırın.
+
+```rust
+#[derive(Accounts)]
+pub struct Initialize<'info> {
+    #[account(mut)]
+    pub owner: Signer<'info>,
+
+    #[account(
+        init,
+        payer = owner,
+        space = 8 + Config::INIT_SPACE,
+        seeds = [b"config"],
+        bump
+    )]
+    pub config: Account<'info, Config>,
+    pub system_program: Program<'info, System>,
+}
+```
+
+</Step>
+<Step title="Sahip olarak aday ekleyin">
+
+Aday adı bir PDA seed'idir, bu yüzden her ad kendi hesabını türetir. `has_one = owner`, `get_caller_address()` doğrulamasının yerini alır: imzalayan, config içinde saklanan sahiple eşleşmediği sürece talimat başarısız olur. Bir seed en fazla 32 bayt tutar, bu yüzden daha uzun adların hash'ini alın.
+
+```rust
+#[derive(Accounts)]
+#[instruction(name: String)]
+pub struct AddCandidate<'info> {
+    #[account(mut)]
+    pub owner: Signer<'info>,
+
+    #[account(seeds = [b"config"], bump, has_one = owner)]
+    pub config: Account<'info, Config>,
+
+    #[account(
+        init,
+        payer = owner,
+        space = 8 + Candidate::INIT_SPACE,
+        seeds = [b"candidate", name.as_bytes()],
+        bump
+    )]
+    pub candidate: Account<'info, Candidate>,
+    pub system_program: Program<'info, System>,
+}
+```
+
+</Step>
+<Step title="Oy verin">
+
+`is_candidate` map'i artık yok. Aday hesabı mevcut değilse işlem, kodunuz çalışmadan önce başarısız olur. Bu port, orijinalin davranışını korur ve seçmenleri tek oyla sınırlamaz. Bunu eklemek için seçmen ve aday seed'leriyle türetilen bir PDA oluşturun.
+
+```rust
+#[derive(Accounts)]
+#[instruction(name: String)]
+pub struct Vote<'info> {
+    #[account(mut, seeds = [b"candidate", name.as_bytes()], bump)]
+    pub candidate: Account<'info, Candidate>,
+}
+```
+
+</Step>
+<Step title="Derleyin ve test edin">
+
+`anchor test` programı derler ve testlerini çalıştırır. Bu programın bir testi için [test etme](#testing) bölümüne bakın.
+
+```bash
+anchor build
+anchor test
+```
+
+</Step>
+</Steps>
+
+<Note>
+
+**View fonksiyonuna ne oldu?**
+
+`votes` istemciye taşınır. Adayın adresini adından türetin, hesabı RPC üzerinden alın ve programın [IDL](/developers/docs/programs/idls)'inden üretilen istemciyle çözümleyin. Durumdan bir değer hesaplayan bir view için başka bir yaklaşım gerekir. Bkz. [değer hesaplayan view'lar](#patterns).
+
+</Note>
+
+## Test etme [#testing]
+
+Starknet Foundry testleri Cairo ile yazılır ve simüle edilmiş bir zincir üzerinde çalışır. Solana testleri Rust veya TypeScript ile yazılır ve derlenmiş programı işlem içi (in-process) bir VM'e yükler. Yeni Anchor projeleri [LiteSVM](/developers/docs/tools/litesvm) ile test edilir. Çoğu cheatcode'un bir karşılığı vardır:
+
+| Starknet Foundry | Solana | Notlar |
+| --- | --- | --- |
+| `start_cheat_caller_address` | Herhangi bir keypair ile imzalayın | Bir test keypair'leri serbestçe oluşturabilir, bu yüzden başka bir kullanıcı gibi davranmak için cheatcode'a ihtiyaç duymaz. |
+| `start_cheat_block_timestamp` | LiteSVM `set_sysvar`, `warp_to_slot` | Saati ayarlayın veya bir slot'a atlayın. |
+| `store`, `load` | LiteSVM `set_account`, `get_account` | Herhangi bir hesabı doğrudan yazın ve okuyun. |
+| `mock_call` | LiteSVM `set_account` | Programınızın okuduğu hesabı, örneğin bir fiyat beslemesini, önceden yükleyin. |
+| ERC20 mock dağıtma | [litesvm-token](/developers/docs/tools/litesvm/additional-crates/testing-with-spl-tokens) | Mint account'ları, token account'ları ve bakiyeleri her biri tek çağrıyla oluşturur. Sürümünü `litesvm` ile eşleştirin. |
+| `spy_events` | İşlem günlükleri | Bir işlemin sonucu, işlemin günlüklerini içerir. |
+| `#[should_panic(expected: ...)]` | Hata kodunu doğrulayın | Anchor'ın özel hataları 6000 artı varyantın dizinidir. Çağırdığınız bir programdan gelen hatalar o programın kodunu taşır; zaten var olan bir hesabı oluşturmak ise System Program içinde başarısız olur. |
+| Bir çağrıyı tekrarlama | LiteSVM `expire_blockhash` | LiteSVM, daha önce işlediği bir işlemin aynısını reddeder. İkisi arasında blockhash'i süresi dolmuş hale getirin. |
+| `snforge_std::signature` ile imzalama | Ed25519 talimatları | LiteSVM'in varsayılan olarak kapalı olan `precompiles` Cargo özelliğini etkinleştirin; aksi halde doğrulama talimatları `InvalidProgramForExecution` ile başarısız olur. |
+| Fork testi | [Surfpool](/developers/docs/tools/surfpool) | Mainnet hesaplarını ihtiyaç duyuldukça getiren yerel bir ağ. |
+| Fuzzing | [Trident](https://github.com/Ackee-Blockchain/trident) | Solana programları için bir fuzzer. |
+| Gas raporları | [Mollusk](/developers/docs/programs/testing/mollusk) | Talimat başına compute unit değerlerini kıyaslar. |
+
+Bu iki test, oylama kontratında ve portunda aynı davranışı kontrol eder. Sahip bir aday ekler, başka biri oy verir ve oy sayısı 1 olur.
+
+<CodeGroup>
+
+```cairo title="Starknet Foundry"
+use snforge_std::{
+    ContractClassTrait, DeclareResultTrait, declare, start_cheat_caller_address,
+    stop_cheat_caller_address,
+};
+use starknet::ContractAddress;
+use voting::{IVotingDispatcher, IVotingDispatcherTrait};
+
+#[test]
+fn owner_adds_a_candidate_and_anyone_votes() {
+    let owner: ContractAddress = 'owner'.try_into().unwrap();
+    let contract = declare("Voting").unwrap().contract_class();
+    let (address, _) = contract.deploy(@array![owner.into()]).unwrap();
+    let voting = IVotingDispatcher { contract_address: address };
+
+    // Pretend the next calls come from the owner
+    start_cheat_caller_address(address, owner);
+    voting.add_candidate('alice');
+    stop_cheat_caller_address(address);
+
+    voting.vote('alice');
+    assert(voting.votes('alice') == 1, 'wrong count');
+}
+```
+
+```rust title="Rust with LiteSVM"
+use {
+    anchor_lang::{
+        prelude::*, solana_program::instruction::Instruction, system_program,
+        InstructionData, ToAccountMetas,
+    },
+    litesvm::LiteSVM,
+    solana_keypair::Keypair,
+    solana_message::{Message, VersionedMessage},
+    solana_signer::Signer,
+    solana_transaction::versioned::VersionedTransaction,
+};
+
+// Build one instruction, sign it, and send it
+fn send(svm: &mut LiteSVM, signer: &Keypair, data: Vec<u8>, accounts: Vec<AccountMeta>) {
+    let ix = Instruction::new_with_bytes(voting::id(), &data, accounts);
+    let msg = Message::new_with_blockhash(&[ix], Some(&signer.pubkey()), &svm.latest_blockhash());
+    let tx = VersionedTransaction::try_new(VersionedMessage::Legacy(msg), &[signer]).unwrap();
+    svm.send_transaction(tx).unwrap();
+}
+
+#[test]
+fn owner_adds_a_candidate_and_anyone_votes() {
+    let owner = Keypair::new();
+    let voter = Keypair::new();
+    let name = "alice".to_string();
+    let config = Pubkey::find_program_address(&[b"config"], &voting::id()).0;
+    let candidate =
+        Pubkey::find_program_address(&[b"candidate", name.as_bytes()], &voting::id()).0;
+
+    let mut svm = LiteSVM::new();
+    svm.add_program_from_file(voting::id(), "../../target/deploy/voting.so").unwrap();
+    svm.airdrop(&owner.pubkey(), 1_000_000_000).unwrap();
+    svm.airdrop(&voter.pubkey(), 1_000_000_000).unwrap();
+
+    // Any keypair can sign in a test, so no caller cheatcode is needed
+    send(
+        &mut svm,
+        &owner,
+        voting::instruction::Initialize {}.data(),
+        voting::accounts::Initialize {
+            owner: owner.pubkey(),
+            config,
+            system_program: system_program::ID,
+        }
+        .to_account_metas(None),
+    );
+    send(
+        &mut svm,
+        &owner,
+        voting::instruction::AddCandidate { _name: name.clone() }.data(),
+        voting::accounts::AddCandidate {
+            owner: owner.pubkey(),
+            config,
+            candidate,
+            system_program: system_program::ID,
+        }
+        .to_account_metas(None),
+    );
+    send(
+        &mut svm,
+        &voter,
+        voting::instruction::Vote { _name: name }.data(),
+        voting::accounts::Vote { candidate }.to_account_metas(None),
+    );
+
+    // Read the account directly: there is no view function to call
+    let account = svm.get_account(&candidate).unwrap();
+    let state = voting::Candidate::try_deserialize(&mut account.data.as_slice()).unwrap();
+    assert_eq!(state.votes, 1);
+}
+```
+
+</CodeGroup>
+
+LiteSVM bir işlemin loglarını döndürür ancak olayları (event) çözmez. Her Anchor `emit!` çağrısı bir `Program data:` log satırı yazar; bu yüzden kısa bir yardımcı fonksiyon olayları çözebilir ve bir testin bunlar üzerinde `spy_events` ile yaptığı gibi doğrulama yapmasını sağlar. Yardımcı, olayları yalnızca discriminator'a göre eşleştirir; dolayısıyla işlemdeki başka hiçbir programın aynı adda bir olay yaymadığını varsayar:
+
+<CodeGroup>
+
+```cairo title="Starknet Foundry"
+use snforge_std::{EventSpyAssertionsTrait, spy_events};
+
+let mut spy = spy_events();
+vault.deposit(100);
+spy.assert_emitted(@array![
+    (vault.contract_address, Vault::Event::Deposited(Vault::Deposited { user, amount: 100 })),
+]);
+```
+
+```rust title="Rust with LiteSVM"
+use base64::Engine;
+
+// Replaces spy_events: decode Anchor events from "Program data:" log lines
+fn events<E: AnchorDeserialize + Discriminator>(meta: &TransactionMetadata) -> Vec<E> {
+    meta.logs
+        .iter()
+        .filter_map(|line| line.strip_prefix("Program data: "))
+        .filter_map(|b64| base64::engine::general_purpose::STANDARD.decode(b64).ok())
+        .filter(|bytes| bytes.starts_with(E::DISCRIMINATOR))
+        .map(|bytes| E::deserialize(&mut &bytes[E::DISCRIMINATOR.len()..]).unwrap())
+        .collect()
+}
+
+// In a test
+let deposits: Vec<Deposited> = events(&meta);
+assert_eq!(deposits[0].amount, 100);
+```
+
+</CodeGroup>
+
+## Token'lar ve standartlar [#tokens]
+
+Starknet token'ları, genellikle OpenZeppelin'in Cairo bileşenleri aracılığıyla ERC standartlarını izler. Solana'da token kodu dağıtmazsınız: token, Token Program altındaki bir mint account'tur ve her sahibin bir token account'u vardır. Ethereum rehberleri her standardı ele alır ve bir Cairo portu için olduğu gibi geçerlidir.
+
+<Columns cols={3}>
+<Card title="ERC20" href="/developers/docs/migrate-to-solana/ethereum/standards/erc20">
+
+Mint'ler ve token account'lar olarak temsil edilen değiştirilebilir (fungible) token'lar.
+
+</Card>
+<Card title="ERC721" href="/developers/docs/migrate-to-solana/ethereum/standards/erc721">
+
+Metadata içeren mint'ler olarak NFT'ler.
+
+</Card>
+<Card title="ERC1155" href="/developers/docs/migrate-to-solana/ethereum/standards/erc1155">
+
+Çoklu token koleksiyonları.
+
+</Card>
+<Card title="ERC4626" href="/developers/docs/migrate-to-solana/ethereum/standards/erc4626">
+
+Share mint'i olan tokenlaştırılmış kasalar.
+
+</Card>
+<Card title="ERC4337" href="/developers/docs/migrate-to-solana/ethereum/standards/erc4337">
+
+Paymaster'lar ve akıllı hesaplar.
+
+</Card>
+<Card title="EIP-712" href="/developers/docs/migrate-to-solana/ethereum/standards/eip712">
+
+Tipli veri imzalama; SNIP-12'nin karşılığı.
+
+</Card>
+</Columns>
+
+### Token account'lar
+
+- **Kontrat bakiyeleri PDA kontrollü token account'lara taşınır.** Bir kontratın tuttuğu token'lar, yetkilisi programınızın PDA'larından biri olan bir token account'a gider. Bkz. [token tutan kontratlar](#patterns).
+- **Alıcıların bir account'a ihtiyacı vardır.** ERC20 bakiyesi her adres için vardır, ancak token almadan önce bir token account bulunmalıdır. Alıcının associated token account'unu aynı instruction içinde `init_if_needed` ile oluşturun.
+- **Associated token account'u herkes oluşturabilir.** Programınız bunun için `init` kullanırsa, üçüncü bir taraf onu önce oluşturup instruction'ın başarısız olmasına yol açabilir. `init_if_needed` kullanın.
+
+<Warning>
+
+**Token matematiğinizi yeniden düzenleyin**
+
+Starknet token'ları genellikle 18 ondalık basamaklı `u256` miktarları kullanır. Solana token miktarları `u64`'tür ve çoğu mint 6 veya 9 ondalık basamak kullanır. Önce mint'iniz için ondalık basamak sayısını seçin, ardından her sabiti ve yuvarlama kuralını yeniden ölçeklendirin.
+
+</Warning>
+
+### Sabit noktalı matematiği yeniden ölçeklendirin
+
+Ödül ve faiz akümülatörleri, taşınması en yaygın matematik türüdür. Buradaki örnek, 18 ondalık ölçekli `u256`'dan, ara değerlerde `u128` kullanan ve 12 ondalık ölçekli `u64` miktarlara geçer. En büyük çarpımın, örneğin `rate × elapsed × scale` veya `balance × reward_per_token` değerinin, sizin ondalık basamaklarınız için `u128`'e sığdığını kontrol edin. Sığmıyorsa 256 bitlik bir tür kullanın.
+
+Daha küçük bir ölçek yuvarlamayı da değiştirir. Küçük bakiyeler veya kısa aralıklar sıfıra yuvarlanabilir ve bu, kimin ne kazandığını değiştirir. Kontrollü matematik taşmayı önler, yuvarlama kaymasını önlemez; bu yüzden testlerinizde sonuçları aynı girdilerle Cairo sürümüyle karşılaştırın:
+
+<CodeGroup>
+
+```cairo title="Cairo"
+const PRECISION: u256 = 1_000_000_000_000_000_000; // 1e18
+
+fn reward_per_token(self: @ContractState) -> u256 {
+    let total = self.total_staked.read();
+    let stored = self.reward_per_token_stored.read();
+    if total == 0 {
+        return stored;
+    }
+    let elapsed: u256 = (get_block_timestamp() - self.last_update.read()).into();
+    stored + elapsed * self.reward_rate.read() * PRECISION / total
+}
+```
+
+```rust title="Rust"
+pub const PRECISION: u128 = 1_000_000_000_000; // 1e12
+
+pub fn reward_per_token(pool: &Pool, now: i64) -> Result<u128> {
+    if pool.total_staked == 0 {
+        return Ok(pool.reward_per_token_stored);
+    }
+    // u64 amounts, u128 intermediates, checked at every step
+    let elapsed = now.saturating_sub(pool.last_update).max(0) as u128;
+    let added = elapsed
+        .checked_mul(pool.reward_rate as u128)
+        .and_then(|x| x.checked_mul(PRECISION))
+        .and_then(|x| x.checked_div(pool.total_staked as u128))
+        .ok_or(PoolError::MathOverflow)?;
+    pool.reward_per_token_stored
+        .checked_add(added)
+        .ok_or_else(|| PoolError::MathOverflow.into())
+}
+```
+
+</CodeGroup>
+
+## Araçlar [#tooling]
+
+Çoğu Starknet aracının doğrudan bir Solana karşılığı vardır.
+
+| Starknet aracı | Solana karşılığı | Kullanım amacı |
+| --- | --- | --- |
+| Scarb | Cargo ve [Anchor CLI](/developers/docs/programs/anchor) | Programları derleme ve bağımlılıkları yönetme. |
+| Proje yapısı | `Anchor.toml`, `programs/<name>/src/lib.rs` | `Scarb.toml` ve `src/lib.cairo` yerine kullanılır. `anchor init` bunu oluşturur. |
+| Starknet Foundry (snforge) | [LiteSVM](/developers/docs/tools/litesvm), [Mollusk](/developers/docs/programs/testing/mollusk) | Program testleri. Bkz. [test etme](#testing). |
+| starknet-devnet, Katana | [Surfpool](/developers/docs/tools/surfpool), Solana Test Validator | Yerel bir ağ. Surfpool mainnet durumunu fork'layabilir ve [`surfnet_timeTravel`](/developers/docs/tools/surfpool/rpc/cheatcodes) yöntemi `devnet_increaseTime` yerine geçer. Zaman damgalarını milisaniye cinsinden alır. |
+| sncast | Solana CLI | `anchor program deploy` veya `solana program deploy` ile program dağıtma ve işlem gönderme. |
+| starknet.js | [@solana/kit](https://github.com/anza-xyz/kit) | JavaScript'ten işlem oluşturma, imzalama ve gönderme. |
+| starknet-react, get-starknet | [Solana ön yüz kütüphaneleri](/developers/docs/frontend) | Cüzdanları Wallet Standard üzerinden bağlama. |
+| Kontrat ABI'si | [IDL](/developers/docs/programs/idls), [Codama](/developers/docs/programs/codama/clients) | Bir programın JSON açıklaması. Codama bundan TypeScript ve Rust istemcileri üretir. İstemciler olayları çözmez; bu yüzden olayları IDL'deki olay discriminator'larıyla çözün veya bir indexer kullanın. |
+| Voyager, Starkscan | [Solana Explorer](https://explorer.solana.com/), [Solscan](https://solscan.io/) | İşlemleri, account'ları ve programları inceleme. |
+| Kontrat doğrulama | [Doğrulanmış derlemeler](/developers/docs/programs/verified-builds) | Dağıtılmış bir programın kaynak koduyla eşleştiğini kanıtlama. |
+
+## Ekosistem karşılıkları [#ecosystem]
+
+Çoğu entegrasyon bir SDK değişimidir. Bir projeye bağımlı olmadan önce her projenin dokümanlarını ve denetimlerini kontrol edin.
+
+| Kullandığınız | Solana'da | Notlar |
+| --- | --- | --- |
+| AVNU, Ekubo | [Jupiter](https://developers.jup.ag/) | Bir API üzerinden swap toplama ve yönlendirme. |
+| Vesu | [Kamino](https://kamino.com/) | Borç verme piyasaları. |
+| Pragma | [Pyth](https://docs.pyth.network/price-feeds) | Fiyat akışları. |
+| Cartridge vRNG | [MagicBlock VRF](https://docs.magicblock.gg/pages/verifiable-randomness-functions-vrfs/introduction/technical-details), [ORAO VRF](https://github.com/orao-network/solana-vrf) | Doğrulanabilir rastgelelik. |
+| Apibara, Torii | RPC sağlayıcısının indeksleme ve akış API'leri | Program loglarına ve hesap değişikliklerine abone olun. |
+| StarkGate, L1 mesajlaşma | Üçüncü taraf köprüler | USDC, [Circle CCTP](https://developers.circle.com/cctp/concepts/supported-chains-and-domains) ile iki zincir arasında yerel olarak taşınır. |
+| BTC staking varlıkları | [Solana'da Bitcoin](/solutions/btcfi) | cbBTC ve WBTC gibi sarmalanmış BTC varlıkları. |
+| Herodotus depolama kanıtları | Zincirler arası mesajlaşma veya bir oracle | Solana'da başka bir zincirin durumunu güven gerektirmeden okumanın canlı bir yolu yok, bu yüzden onaylı mesajlara güvenin. |
+
+### Dojo ile geliştirilen oyunlar
+
+Dojo oyunları en büyük yeniden yazım gerektiren türdür, çünkü motor, indeksleyici ve cüzdan değişir. [MagicBlock](https://docs.magicblock.gg), Solana'daki en yakın yığındır. BOLT çerçevesi aynı entity-component-system modelini izler, Ephemeral Rollups Solana'da sonuçlanan hızlı ve düşük maliyetli oyun döngüleri sağlar ve oturum anahtarları (session keys) Cartridge Controller oturumlarının yerini alır.
+
+## Gizlilik ve kriptografi [#privacy]
+
+Her Starknet gizlilik aracının Solana'da bir karşılığı vardır, ancak aynı şeyleri gizlemezler. İmzalar ve hash'ler de farklıdır, çünkü Starknet'in ilkelleri kendi alanı (field) üzerine kuruludur.
+
+<Columns cols={2}>
+<Card title="Gizlilik ve ZK" href="/developers/docs/migrate-to-solana/starknet/privacy">
+
+Her aracın neyi gizlediğini karşılaştırın ve bir Noir devresini taşıyın.
+
+</Card>
+<Card title="İmzalar ve kriptografi" href="/developers/docs/migrate-to-solana/starknet/cryptography">
+
+Bir programda imzaları doğrulayın ve Starknet'in hash'lerini ve eğrilerini değiştirin.
+
+</Card>
+</Columns>
+
+## Token'ınızı ve kullanıcılarınızı taşıyın [#move-token-and-users]
+
+Yayındaki bir token'ın ve sahiplerinin de Solana'ya geçecek bir yola ihtiyacı var.
+
+<Steps>
+<Step title="Token'ın nasıl geçeceğini seçin">
+
+İki zincir de yayında kalacaksa token'ı köprüleyin, böylece arz her iki yönde de hareket edebilir. USDC, [Circle CCTP](https://developers.circle.com/cctp/concepts/supported-chains-and-domains) ile yerel olarak taşınır. Kendi token'ınız için [Hyperlane](https://docs.hyperlane.xyz/) veya [LayerZero](https://docs.layerzero.network/) gibi her iki zinciri de destekleyen bir köprü kullanın ve karar vermeden önce Starknet'ten Solana'ya giden rotayı doğrulayın. Starknet'ten ayrılıyorsanız bir snapshot alın ve sahiplerin claim yapmasına izin verin.
+
+</Step>
+<Step title="Mint'i oluşturun">
+
+[Token'lar](#tokens) bölümünde seçtiğiniz ondalık basamak sayısıyla [mint'i oluşturun](/developers/docs/tokens/basics/create-mint) ve mint yetkisini köprüye veya claim programına verin.
+
+</Step>
+<Step title="Eski hesapları yeni cüzdanlara bağlayın">
+
+Her sahipten, Starknet hesabından Solana adresini belirten bir SNIP-12 mesajı imzalamasını isteyin. Starknet hesapları kontrat olduğundan imzadan genel anahtarı çıkaramazsınız. Her birini hesabın `is_valid_signature` fonksiyonuna karşı doğrulayın; örneğin starknet.js içindeki `verifyMessageInStarknet` ile.
+
+</Step>
+<Step title="Merkle claim ile dağıtın">
+
+Claim listesinin Merkle kökünü bir dağıtıcı programda yayımlayın; böylece her sahip kendi token'larını claim eder ve binlerce transfer göndermeniz gerekmez. [Jito'nun dağıtıcısı](https://github.com/jito-foundation/distributor) açık kaynaklı bir örnektir.
+
+</Step>
+<Step title="İlk işlemleri sponsorlayın">
+
+Yeni kullanıcılarda SOL yoktur. Hemen claim yapıp işlem gönderebilmeleri için [Kora](/developers/docs/tools/kora)'yı veya kendi ücret ödeyicinizi (fee payer) çalıştırın. Bir claim'in oluşturduğu token account ve claim kaydı için rent ödeyicisi de sponsor olsun. Jito'nun dağıtıcısı claim kaydının rent'ini claim yapan kişiye yükler, bu yüzden sponsorlu bir claim için ayrı bir ödeyiciyi kabul eden bir program gerekir. Bkz. [ücretlerin yanında rent'i de sponsorlayın](#accounts).
+
+</Step>
+</Steps>
+
+## Güvenlik kontrol listesi [#security]
+
+Solana'da çağıranlar, ilettikleri hesapları ve instruction data'yı kontrol eder; bu yüzden inceleme maddelerinin çoğu doğrulamayla ilgilidir. Taşınmış bir programı yayına almadan önce her birini kontrol edin.
+
+- Her hesabın sahibini, adresini veya PDA seed'lerini ve türünü doğrulayın.
+- Her yetkiyi açık bir imzalayan (signer) olarak zorunlu kılın. Örtük bir `get_caller_address()` yoktur.
+- Çağırdığınız program ID'lerini sabitleyin, böylece çağıran bir programı başka bir programla değiştiremez.
+- Instruction'ın ayrı hesaplar beklediği yerlerde yinelenen değiştirilebilir hesapları reddedin.
+- Initialize instruction'larını iki kez çalışmaya karşı koruyun.
+- Kontrollü (checked) matematik kullanın ve yeni ondalık basamaklarınızla her tutarın `u64` içine sığdığını doğrulayın.
+- Tasarımınızın bağlı olduğu Pedersen ve Poseidon hash'lerini değiştirin. Bkz. [hash'ler](/developers/docs/migrate-to-solana/starknet/cryptography#hashes).
+- Bir program imzayı precompile ile doğruluyorsa, her offset'in instruction index değerinin doğrulama instruction'ının kendisini gösterdiğini kontrol edin. Bkz. [bir programda imza doğrulama](/developers/docs/migrate-to-solana/starknet/cryptography#verify-in-program).
+- [program güvenliği](/developers/docs/tools/security) rehberini okuyun; hesap ikamesini ve signer sahteciliğini test edin.
+
+## Layer 2'den Layer 1'e [#network]
+
+Starknet bir validity rollup'tır: sequencer işlemleri sıralar ve bir kanıt doğrulandığında Ethereum bunları kesinleştirir. Solana bir layer 1 olduğundan validator'lar işlemleri kendileri yürütür ve kesinleştirir.
+
+<Columns cols={2}>
+<Card title="Starknet">
+
+- Bir sequencer, işlemi saniyeler içinde ön onaylar.
+- İşlem, geçerlilik kanıtı Ethereum'da sonuçlandığında kesinleşir; bu da saatler sürer.
+- Kontratlar, Ethereum ile core contract üzerinden mesajlaşır.
+- Varlıklar Ethereum'dan StarkGate aracılığıyla gelir.
+
+</Card>
+<Card title="Solana">
+
+- Mevcut lider bir işlemi yürütür ve bir bloğa ekler.
+- Validator'lar oy verir ve blok, üretildikten yaklaşık 150 milisaniye sonra kesinleşir.
+- Mesaj gönderilecek bir settlement katmanı yoktur. Diğer zincirlere bridge'ler üzerinden ulaşılır.
+- SOL ve USDC gibi tokenlar yerel olarak ihraç edilir.
+
+</Card>
+</Columns>
+
+<Note>
+
+**Bir commitment seviyesi seçin**
+
+Bugün `ACCEPTED_ON_L2` veya `ACCEPTED_ON_L1` değerini kontrol ettiğiniz yerlerde, RPC çağrılarına bir [`commitment`](/developers/docs/core/transactions/confirmation) seviyesi geçirin. Fon serbest bırakmadan veya settlement kayıtları yazmadan önce `finalized` kullanın.
+
+</Note>
+
+## Sonraki adımlar [#next-steps]
+
+<Columns cols={3}>
+<Card title="Gizlilik ve ZK" href="/developers/docs/migrate-to-solana/starknet/privacy">
+
+Tongo, STRK20 ve Garaga entegrasyonlarını taşıyın.
+
+</Card>
+<Card title="İmzalar ve kriptografi" href="/developers/docs/migrate-to-solana/starknet/cryptography">
+
+İmzaları doğrulayın; hash'leri ve eğrileri değiştirin.
+
+</Card>
+<Card title="Hızlı başlangıç" href="/developers/docs/quickstart" arrow>
+
+Solana'da ilk işlemlerinizi gönderin.
+
+</Card>
+</Columns>
+
+## Solana'da geliştirmeye başlayın [#resources]
+
+<Columns cols={2}>
+<Card title="Hızlı başlangıç" href="/developers/docs/quickstart" arrow>
+
+Solana'da ilk işlemlerinizi komut satırından ve kodla gönderin.
+
+</Card>
+<Card title="Temel kavramlar" href="/developers/docs/core" arrow>
+
+Hesaplar, işlemler, ücretler, programlar, PDA'lar ve CPI'lar için referansı okuyun.
+
+</Card>
+<Card title="Anchor" href="/developers/docs/programs/anchor" arrow>
+
+Programları Anchor framework'üyle yazın, test edin ve dağıtın.
+
+</Card>
+<Card title="Geliştirici kaynakları" href="/developers" arrow>
+
+Dokümanları, rehberleri, cookbook örneklerini, araçları ve destek kanallarını bulun.
+
+</Card>
+</Columns>

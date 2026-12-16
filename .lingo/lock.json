@@ -2669,7 +2669,16 @@
       "sha256": "906ee5649471269c1ba07aa5a55b96930aac45c3898f0e0d08958239bf564c49"
     },
     "apps/docs/content/docs/ar/migrate-to-solana/index.mdx": {
-      "sha256": "9f09cd1e7029b101f989121ac7fdc281ac3efed007c8f3d6cff688e9fc916a06"
+      "sha256": "98ffd33ca739adda1109ebf4c0f69bf8f0dce5653a70bcdf77321128b012ca97"
+    },
+    "apps/docs/content/docs/ar/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "7ea21e2f99d4fad537e3345fe33b5af2537447a8e966052ce73aa9199d9cd178"
+    },
+    "apps/docs/content/docs/ar/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "24c329e22bfe1feed849f974e5de9b35d95341a8d8ce928fa8a325a419139f4d"
+    },
+    "apps/docs/content/docs/ar/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "f3d3adfb0cac24e085f576756ac1e8f4f5f3f9afb83a5111b0ecc2b90c00bc33"
     },
     "apps/docs/content/docs/ar/payments/accept-payments/index.mdx": {
       "sha256": "4d738730e189b0de02b11182d09ff675f2c025ff088e11575a876689a8bc3422"
@@ -3251,10 +3260,10 @@
       "sha256": "e107a5d5b0bd3b31f76c15d849e7a519fa50da04511a1adf050c0762907fda8c"
     },
     "apps/docs/content/docs/ar/tools/deployment-assets.mdx": {
-      "sha256": "509529dcf7943ddf0e20daaf625376b0ab43d03aed9cc584c00428eda7a89e2f"
+      "sha256": "e27bc382ecca9644f1e3771bb2728b5276adc320bcfa4a1733370e19f6839f1e"
     },
     "apps/docs/content/docs/ar/tools/index.mdx": {
-      "sha256": "31e0e511e2310ca6341fd56711bdded0b6291a972a4e893ec0b7f3842ab41c7a"
+      "sha256": "f2c62edf9192a7e3fd1a57e065ee0a0811c60a4dd4739896d57426d631b01b83"
     },
     "apps/docs/content/docs/ar/tools/keychain/adding-signers.mdx": {
       "sha256": "2bf00e01cd912eac1e8e5c3044fae1a78a4c5965de0719b63bfee6ee21077077"
@@ -4337,7 +4346,16 @@
       "sha256": "dde964df380940fd3f202095c85cef8550fd2691ba2f11e03b378c20154a978b"
     },
     "apps/docs/content/docs/de/migrate-to-solana/index.mdx": {
-      "sha256": "f5667e996a30692065bf90ffed52e7466f2649b82ac27e842d344909d794fb52"
+      "sha256": "9448a1bcbd9814d1478e4d7bc3244427e503009a31483f844c7b3826cf59bdc0"
+    },
+    "apps/docs/content/docs/de/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "bf28374eef07a2611fa2a15a37de1b2282d045ab4fe78b817a720a8aca217d7b"
+    },
+    "apps/docs/content/docs/de/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "8caf449ef1fde00edc2df521b922cc5f9f6511cc7351f2a66f7228f0a8955068"
+    },
+    "apps/docs/content/docs/de/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "6f5efd5bce182adf8ca13273e057b0ec0a9fa896681ab38b778f11200ee5ccb2"
     },
     "apps/docs/content/docs/de/payments/accept-payments/index.mdx": {
       "sha256": "6c92440296286d3f93b5c7ff101bdb09953f56733472bf202824b4117b293d93"
@@ -4919,10 +4937,10 @@
       "sha256": "e90c2977ce63402b05be5b38ea653bb17cbe992e3398c5a908b84c6f6ed46cf5"
     },
     "apps/docs/content/docs/de/tools/deployment-assets.mdx": {
-      "sha256": "3b0bf7433eab982fbef6344b911dc7a9bbda5d56eb46d8da9c81f740b14e5bcf"
+      "sha256": "6d14f0c9429f57a11a238a4d51b12f7029fd7a5dff4874cbf50237f933d89613"
     },
     "apps/docs/content/docs/de/tools/index.mdx": {
-      "sha256": "3b6adc65e004c2cf01507b3feea08813ca9439c60be433893ff6236edbb4a2dc"
+      "sha256": "aa044bd1a5f5d73bba073d765d6d4f000c538f8621ba7777556ca48ee367e9d4"
     },
     "apps/docs/content/docs/de/tools/keychain/adding-signers.mdx": {
       "sha256": "0498d7096c7dc2241e9f22d49e4e7e36ecaf73d753fe85788527e0844c0359c1"
@@ -6005,7 +6023,16 @@
       "sha256": "b05f59158f3a5c95c564917fec1f3777ff5b849f01fbcdb37e3667c3bce881e4"
     },
     "apps/docs/content/docs/el/migrate-to-solana/index.mdx": {
-      "sha256": "494cba4d01795327cd5f0793cf2c2ec10bae3553f9bd1696af6b5f8845194e63"
+      "sha256": "1acac2377a4cdd9e8de31ee230e06bb4eb50fe5817417f4b5217673398b43b62"
+    },
+    "apps/docs/content/docs/el/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "19b71129fb9de7fae8a47759a980cfc39f9ae79e726f1c288673cabf7746e7b8"
+    },
+    "apps/docs/content/docs/el/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "7d8f912654f1e5f198593713ce492614b593d62b5cc48f9f111b4931ad5d1904"
+    },
+    "apps/docs/content/docs/el/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "701521a3bcf2f101e4dfd00d4c8f9da75b85a6f3e26fd0066a2b87be83a60931"
     },
     "apps/docs/content/docs/el/payments/accept-payments/index.mdx": {
       "sha256": "fc7a4974af7f6e29708310fa3d38992f0b485391fc3e626e7c3495ee76f5fba8"
@@ -6587,10 +6614,10 @@
       "sha256": "3ff308051723975da995620c9a768f698a6c147376f217a5648e272b9cb0c2b5"
     },
     "apps/docs/content/docs/el/tools/deployment-assets.mdx": {
-      "sha256": "f9e69189fb93ea2b21f3a8d1d243b2215f10d3681b78e18ce00e3c3c8edeae49"
+      "sha256": "07c6d689c78fa30bc3288de65422d2b89ad7def2ba9d137129b5a3df0dbdd448"
     },
     "apps/docs/content/docs/el/tools/index.mdx": {
-      "sha256": "5087848f3c8043f0786fec7f8ee06918f2b1d26908d379b68297c7d79ebd319e"
+      "sha256": "b496fd49faf5dc39abd70a7ac96a15d91b2125d618374474033a1314b2660ee2"
     },
     "apps/docs/content/docs/el/tools/keychain/adding-signers.mdx": {
       "sha256": "37354494f3c8052f883d5fdbef785d50034c4e07a193c3b23d5f8fe98dac9e22"
@@ -7673,7 +7700,16 @@
       "sha256": "e4e0692f9e5bd1623ad7f86655a7b93c7b1f5ab78623aebac3b8617da6fe286d"
     },
     "apps/docs/content/docs/en/migrate-to-solana/index.mdx": {
-      "sha256": "f4b325b19b1df3b56ff4073fac9fe5308a42b7e197391c65d28a3ae86448e87b"
+      "sha256": "29ee80c172da54ae9533d69aa80227afacc78ede2b4b9bcbf8ae8a9fdc7ad542"
+    },
+    "apps/docs/content/docs/en/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "41d9826de53056ae15b070e5e4c20f2960c4b7f291100c0624e5e6e21c971adc"
+    },
+    "apps/docs/content/docs/en/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "524e507c27daa2ffe4298b4575a83437d47184b19e04a15eee53a10cd2492a50"
+    },
+    "apps/docs/content/docs/en/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "83e2447b3a2c8d7cfafe311043513d564ddb3675d61f4e10de438e52f314cec2"
     },
     "apps/docs/content/docs/en/payments/accept-payments/index.mdx": {
       "sha256": "b4a38cd895cd495e6b11d35cbde6b5364dac55b1baa0809b1fb3b0f840f10830"
@@ -8267,10 +8303,10 @@
       "sha256": "272ffe2836abd1b9b2f819a75828cacbc3413864854f29e238d1756e51438b83"
     },
     "apps/docs/content/docs/en/tools/deployment-assets.mdx": {
-      "sha256": "7607985e792a73490c0a77cc000e17d66dd2d46bc03fddcf096688d22486be45"
+      "sha256": "2c50b57c19a74c21168878266666e39ebcb129d330b641c976c4c13d4593bd78"
     },
     "apps/docs/content/docs/en/tools/index.mdx": {
-      "sha256": "b782ebdc0686d88e73d1717a024231093e2345ca8d03aadca65058738825ea8e"
+      "sha256": "fcc588ad0c324fd926aff48cf62be4f777fce82873f5d1c027ecc13c7e38e349"
     },
     "apps/docs/content/docs/en/tools/keychain/adding-signers.mdx": {
       "sha256": "c2d799aca5eeffac76c834ee256bb33bff1c7cec06151f8b2360ee1eb8e984d3"
@@ -9356,7 +9392,16 @@
       "sha256": "2534e87cbaaa9533acda2608f54b7ce7b85d37682c55eff90e0f01d09dca3702"
     },
     "apps/docs/content/docs/es/migrate-to-solana/index.mdx": {
-      "sha256": "a956fec421771879512025a5baf2f878315d146574094a071cb5c012ede55704"
+      "sha256": "7b3b727a6f8ac563fa07cf7a6c5e203d3e86b83643838c93d01153a6e7618c42"
+    },
+    "apps/docs/content/docs/es/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "6a48620f3e3ff7112864ab27c52cdaeb18a387bc9d9d26e6072e77769ac99eb2"
+    },
+    "apps/docs/content/docs/es/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "38d134175b457e8a50c14206383ff85f292d5a74cdc47f24fbbc85640d69ab71"
+    },
+    "apps/docs/content/docs/es/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "fe26c4566a9d5b3bc5865713c829e93f4f0b9bd77d923df27106a1daab59de62"
     },
     "apps/docs/content/docs/es/payments/accept-payments/index.mdx": {
       "sha256": "eb9409d21af536f279db7377dba4426ea1c6ab7f11dcbaf90c21fe92179d79d5"
@@ -9938,10 +9983,10 @@
       "sha256": "5a2161ef206f072b3c59afd05aef08dd857558a3f89accb40de22063f64d86b8"
     },
     "apps/docs/content/docs/es/tools/deployment-assets.mdx": {
-      "sha256": "d04f783359e28d218ddf7c1cb5cf3e3d8fe49325daa03518d23eaa77a6a1bec3"
+      "sha256": "c7a3c2f3514e628c4be4cc2c47e120de33ba466e6bc76a97aa7d49f783da1b99"
     },
     "apps/docs/content/docs/es/tools/index.mdx": {
-      "sha256": "ca996569df5f8738aea7fce2b06e702c2263e6a51a0397310af7d9323b709a22"
+      "sha256": "e65ee6728bcab2bd277a089d575ae150cca16514e818b06cbb90a9277e82123d"
     },
     "apps/docs/content/docs/es/tools/keychain/adding-signers.mdx": {
       "sha256": "bf8c803eca5e021f27bd588f9418b219b22ee4bc17c5c7fc273197f5d166bc29"
@@ -11024,7 +11069,16 @@
       "sha256": "6e1b6102b34b20c780f94d67506d747dc5e3a530a1c7c00138535b357e724ab0"
     },
     "apps/docs/content/docs/fi/migrate-to-solana/index.mdx": {
-      "sha256": "79fd4861537cefe55abec21449f8dc13f4e31b67f06d9e1b6c8b9d125ecc4fc7"
+      "sha256": "4046b8e1d24537d66717a5e4d3ed4557e560ae45d20c667307516862fde0e92b"
+    },
+    "apps/docs/content/docs/fi/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "47eb175eb424a8aa7c6d9c93f503d8a261499191e9c0e6ba17af35a6122b9243"
+    },
+    "apps/docs/content/docs/fi/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "dffc9847b12f51ab5455df9ec7879e20d375aff7621ecbe55a208d1b1527fbd3"
+    },
+    "apps/docs/content/docs/fi/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "a3ed1769be62b7799645b85b0f3bc40d939880821a649c4073b72a621895e0fd"
     },
     "apps/docs/content/docs/fi/payments/accept-payments/index.mdx": {
       "sha256": "d64562bc6895701c70eeb7a0f34d0f388c223408a1eb5d1d14ce31e78d7b6b00"
@@ -11606,10 +11660,10 @@
       "sha256": "821c6c4986fa21d8dfee25aa6d9619b0abc6c39fcaf6aaf23c84637c92f70296"
     },
     "apps/docs/content/docs/fi/tools/deployment-assets.mdx": {
-      "sha256": "39f3ea24c8ae7f659d77c484509d8940663e92c690f0348fea0ff2d6fe5d5e06"
+      "sha256": "d0ed5001c325bd675bb9f0446552b04e846d6dab3a66c222034b9eb62c418dbf"
     },
     "apps/docs/content/docs/fi/tools/index.mdx": {
-      "sha256": "a732407b24a301ce9c1d35470e36b42890649cd83d952235dc1bac9ec47b27d1"
+      "sha256": "fe52656812b39d9a13eae49bc7d27a0cb5b6920878859643c8b7c1322be35152"
     },
     "apps/docs/content/docs/fi/tools/keychain/adding-signers.mdx": {
       "sha256": "1d6fd20c385035dd883a32353223d5c18cb87d1390bd795497c5810d180e663b"
@@ -12692,7 +12746,16 @@
       "sha256": "70cfcbda470d428d5a498f007efc6a78fa570fd19c4bdbc6c7d38dbbba459f50"
     },
     "apps/docs/content/docs/fr/migrate-to-solana/index.mdx": {
-      "sha256": "8d8a01eaae815edd288a5d17e3ae86805cb8fe6c888627e0b851027341983250"
+      "sha256": "a355fa0bf1d5bfea39d3b9a810a989ca1c827054733bfa880f2840292e17c790"
+    },
+    "apps/docs/content/docs/fr/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "a0615ce3a77304aca4408ae2990e275550fb1977f0da5d62716e5aa6dc29da8d"
+    },
+    "apps/docs/content/docs/fr/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "52b751d4329fe52c298177057db85f27bcb9c4874957e4a77339dfe93ed0f28a"
+    },
+    "apps/docs/content/docs/fr/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "7182d5dd14b418d317ae3b7c64c3470a4765d8886ecc9d8617ccd9fcd75ba3f7"
     },
     "apps/docs/content/docs/fr/payments/accept-payments/index.mdx": {
       "sha256": "2a113e80fcc86c96e0e88828119b54967325fe04174e4b05c4401879e6361410"
@@ -13274,10 +13337,10 @@
       "sha256": "531e6b88d4f815927fe4f6abe70c831fd0aab75fbae92e05d882d979bdafdfb9"
     },
     "apps/docs/content/docs/fr/tools/deployment-assets.mdx": {
-      "sha256": "463b14d1094ef25741a63fcebb74974574bf320b3af86a0626d7185b8d24a543"
+      "sha256": "19b8af37c06ebde3fbd90f308c1857c4a861ff50fbd54601c29325ef3e48f12a"
     },
     "apps/docs/content/docs/fr/tools/index.mdx": {
-      "sha256": "3e9882328e37f84886321f9bf096b663f01272354ad2f47eec6964b8259614b4"
+      "sha256": "9e3417a505dc735b0ea43c72518ef4a0e588edb7f45fb698076236efd956b100"
     },
     "apps/docs/content/docs/fr/tools/keychain/adding-signers.mdx": {
       "sha256": "5e3c80e9192389b269a2de4eee86ba070d04a7d02fe5693becfd5f6add019cb4"
@@ -14360,7 +14423,16 @@
       "sha256": "5eeac962038472e26fdcab1e16cd0547c7bfe016886356e827d4ab7eebb1442a"
     },
     "apps/docs/content/docs/id/migrate-to-solana/index.mdx": {
-      "sha256": "c1ec819aea34ab96f4b5657c8c585985511db61d99fe88181b6c6a6fef28ae59"
+      "sha256": "160797d686f6b6296ab0c0ce5e503378d6b8eaaf44be9519822b6dfe4d8c116e"
+    },
+    "apps/docs/content/docs/id/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "b781595c9d83fbf40f56169b90e54af69a1ef0019ffc877c4a3e42b07452f5f9"
+    },
+    "apps/docs/content/docs/id/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "204ac433d1543b592dd57c07980ab6f4b40a301bca889fdbfe3e947897aeb5e6"
+    },
+    "apps/docs/content/docs/id/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "8dff54f82f9c370ece94dde5906262024bff5e23f76e864603b16f61413e45ec"
     },
     "apps/docs/content/docs/id/payments/accept-payments/index.mdx": {
       "sha256": "9a3d759056b89a5549018b1c7f7f104c19feec5725404a39c714019642d4b881"
@@ -14942,10 +15014,10 @@
       "sha256": "b20aa57087e6b4606271fc2d83d3cc7856887923201d2a056ed9ad7e733f1efe"
     },
     "apps/docs/content/docs/id/tools/deployment-assets.mdx": {
-      "sha256": "c764e526719fe4aad5161b24cbe04a27fdd9fc412f3cda1063233b7b0f2baf70"
+      "sha256": "d48b91f7bd1f4bc699df46187ce0a4bf12bedec278d1c7c9bce5bf3db0117ebe"
     },
     "apps/docs/content/docs/id/tools/index.mdx": {
-      "sha256": "3457ac62cd78ff63f5fbc7ef931754f33f047db7fcea2ee50abbaaa67ee161f9"
+      "sha256": "b599fdb378efbbb9bbf9302cd09bb09c7ddf843f74e64181d3791ca260edc9fa"
     },
     "apps/docs/content/docs/id/tools/keychain/adding-signers.mdx": {
       "sha256": "7fd653aad8a682fd4bbcd0ce80d5cba00a9e495b54924d116335250eee37375a"
@@ -16028,7 +16100,16 @@
       "sha256": "81910d59955eae95e67ecd88404c81531ec2e14ae480248dfd1dd36137edc054"
     },
     "apps/docs/content/docs/it/migrate-to-solana/index.mdx": {
-      "sha256": "6c597eebdda3eb095f55999d68f56af657866a91e2f45b30be7ee634a0989e10"
+      "sha256": "adc7a9dfb10c7de1fdd4446840083a9b12bcea47a8675a83c5d39084fbb9f151"
+    },
+    "apps/docs/content/docs/it/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "1e1509cf65edefc59ab0815fe52a367cca7df0916c49ca8999c2dd9f2869a958"
+    },
+    "apps/docs/content/docs/it/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "752fb153c4865b5fced758f0fed7db0bb02c254bc9dca9f600acb496761ce368"
+    },
+    "apps/docs/content/docs/it/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "aaa5441a194cc86beacb95b0a89a48ba952acab4347946758441300e76034ff3"
     },
     "apps/docs/content/docs/it/payments/accept-payments/index.mdx": {
       "sha256": "24f0585d5fcecaa3b8d950fd87863e446352ae59e47222a53c07bebdb9099876"
@@ -16610,10 +16691,10 @@
       "sha256": "1247847ac24eaa50139bace3afaa8f64678361aaaa545d1047fe3731d36f6049"
     },
     "apps/docs/content/docs/it/tools/deployment-assets.mdx": {
-      "sha256": "9a6cd39e5f960ac51e77336b251616457b7cde3e62ead073dd8dcf417fe54144"
+      "sha256": "40159c874488e1d45a43f9d149c247e0f51eb2216d543bdb7ac231b40770261a"
     },
     "apps/docs/content/docs/it/tools/index.mdx": {
-      "sha256": "4139da8b64e970f0e1b4e136821e89b8162fc65e4fc1aa411ae63707d0da7c3f"
+      "sha256": "37f874b704613ddf8167330c08cf4451195125e274af392a242f4edd8b43ef1b"
     },
     "apps/docs/content/docs/it/tools/keychain/adding-signers.mdx": {
       "sha256": "e90122f91a939ed0e1c17f37f1f5ef17e55867655dc0d8cc9fcbe0fd44c9a79f"
@@ -17696,7 +17777,16 @@
       "sha256": "1efcace37c993aab577027b835c57231cec58557fa2aa0e8f5ba37e4c3709ce1"
     },
     "apps/docs/content/docs/ja/migrate-to-solana/index.mdx": {
-      "sha256": "2ee3a2c2a06f48727324b7ca82ec76b0a260d5c5d39305f52a4dacef0fee73db"
+      "sha256": "1bf6bad09f99b051821a5b58d9a1e61b5d584fa651c7262a05a089862c3a4500"
+    },
+    "apps/docs/content/docs/ja/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "75f6b0ca95e508597b944b9e32be51dd79e94fc5bf28bd17b2ff174f95a65c8e"
+    },
+    "apps/docs/content/docs/ja/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "dad5acaaa33457e994ce2b500c33bb93bb6703941ee2c6199a4c55484d88dfb3"
+    },
+    "apps/docs/content/docs/ja/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "e4e3316fcea331387e72c1125e5da374beaa5af8f9d44015eb72246423d440a9"
     },
     "apps/docs/content/docs/ja/payments/accept-payments/index.mdx": {
       "sha256": "62259feda6abaf46c7ca9a4a80a6604087b3aaadf94e420b498fd7b1bb9202c5"
@@ -18278,10 +18368,10 @@
       "sha256": "9e637145e3337000251c24eb9d7e7525284f8a2849865b6a76618e3b66853f60"
     },
     "apps/docs/content/docs/ja/tools/deployment-assets.mdx": {
-      "sha256": "cf9e3ddbd7b1f1734e3eba1e8f093b2d0e40726087528a7239be8cdfbdde8291"
+      "sha256": "269b0cc99b1234b6f005e5e335f59734440d5ccf70b4b65bf67644a909f545a0"
     },
     "apps/docs/content/docs/ja/tools/index.mdx": {
-      "sha256": "26398489053fe31283ddcd60bd3c7683606ce14cd78830c015c3a0e941ef31e3"
+      "sha256": "ddffa750727f8570f07ce2bccd25e7195e19449c95a8ba6bc657abb97738aeda"
     },
     "apps/docs/content/docs/ja/tools/keychain/adding-signers.mdx": {
       "sha256": "5aeb76e3388f018c99932de204f465807d89c1af4a941decb2ae093657c311ed"
@@ -19364,7 +19454,16 @@
       "sha256": "f9f1b73b487c4ed8cc8d0ab557deb9ddeab20977ccec92187baac73168d3444f"
     },
     "apps/docs/content/docs/ko/migrate-to-solana/index.mdx": {
-      "sha256": "6f6da74a55751ea387609fba3bd50a94d195483cf7e537ef758db1f3f11b60db"
+      "sha256": "72654c1dacbc8cebc9acc20b8ba47126417c1aa71e6f074d28c38fd2f94a68d6"
+    },
+    "apps/docs/content/docs/ko/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "7c6291f572ebe79af9260de59a6c19ba45bc1d78e61f8a92ef476702506fd6fa"
+    },
+    "apps/docs/content/docs/ko/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "1965b703d9c3aec10c66d7631d326c4644ad1ea9f1845f8a1691f8c88c0c4127"
+    },
+    "apps/docs/content/docs/ko/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "ec8959cae497344682f9353a8a6e777185a978a428cc91557c9e31c67f78a06c"
     },
     "apps/docs/content/docs/ko/payments/accept-payments/index.mdx": {
       "sha256": "922352ba2287322f879c1fe2423a5e5042263f468cfc71a677413c0e2d2200c9"
@@ -19946,10 +20045,10 @@
       "sha256": "cc248fc8a43bddcc72958f1a807c6eb914208d2ea9f1ee0ba986a94d4d38f2bf"
     },
     "apps/docs/content/docs/ko/tools/deployment-assets.mdx": {
-      "sha256": "1c76468668db43a5f6206e592ebf1f766b723e4ec2c86bd8c6c5df72a24c4a41"
+      "sha256": "cdd4d6e17193ff2054d4f1a7105d2f81283ae59fb50ca70bd00f84b36b34afbf"
     },
     "apps/docs/content/docs/ko/tools/index.mdx": {
-      "sha256": "812cd958c9bcf12115660dca6b2419d56ea0e258c40f0e1702e0b97aa12dd69b"
+      "sha256": "a727173fc197913b98a22735f1ebd16578875b4a149eaef2998284884f38452f"
     },
     "apps/docs/content/docs/ko/tools/keychain/adding-signers.mdx": {
       "sha256": "daefd2b94558fecba2ef136e0c40f6209f1ce8be958bad6052657074029f7cf1"
@@ -21032,7 +21131,16 @@
       "sha256": "7d0b9f97e576a10cb3fe7567977f7ce1b291f53f17b0cd0595c6512860cf9e39"
     },
     "apps/docs/content/docs/nl/migrate-to-solana/index.mdx": {
-      "sha256": "cd7e440b737a67f3d1da8fe047c0f1b531da9abaf4a7d145967fd47328cc179c"
+      "sha256": "b1a00d829f6330ceaed30cb50682e1bd8a334ccb5cbde6611446c163aa3ec23a"
+    },
+    "apps/docs/content/docs/nl/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "a63affbf3fcf4fa45163c0dd11c704691607dbfdfa8042737228eff835d24fee"
+    },
+    "apps/docs/content/docs/nl/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "6376835ef799cd5f62638886311f4656ba0975932a251c52539d9c5c037386e2"
+    },
+    "apps/docs/content/docs/nl/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "f5c9ea4db48dbb3433acac62f4b5ef24d5eee4f8002251bbf2b4350e2b269a2c"
     },
     "apps/docs/content/docs/nl/payments/accept-payments/index.mdx": {
       "sha256": "fe6ac08fad69c4f9dbae70a57abe17d7a8e306ada6fd15641a816078b12bf17b"
@@ -21614,10 +21722,10 @@
       "sha256": "4dde7c9f8ee936a17d2c252eea69b4a92b88709dd96954e74afd0fa14dcca5c3"
     },
     "apps/docs/content/docs/nl/tools/deployment-assets.mdx": {
-      "sha256": "1b290aa995a61a87cf59970dd32c8a8f996f74fdae73e5f9c1181096d75b0628"
+      "sha256": "d63f37d800e91303666f9d2e8e02976288422d71a9e521923a6d777a4e64dec6"
     },
     "apps/docs/content/docs/nl/tools/index.mdx": {
-      "sha256": "dd99de238591a7f3a72470e08621c2450ee5f219a104423ee0300aad726e46b0"
+      "sha256": "c2b4ee9dc5d8ad3a3c17ff474b6167ea08e59f1fa2d6b3a1942e191505998053"
     },
     "apps/docs/content/docs/nl/tools/keychain/adding-signers.mdx": {
       "sha256": "add5adfa95c2a722fbd87847bf68ce6c48af61838dbdfffe4970c310aac084b4"
@@ -22700,7 +22808,16 @@
       "sha256": "00dd09acbfdef467a4487dee5e4e34b75696d2c5ae8295c5f19a1bf6aacd0cdf"
     },
     "apps/docs/content/docs/pl/migrate-to-solana/index.mdx": {
-      "sha256": "e67b8ec5fdd4d0eb7791034766ac28e4b6d509dc264caa1411b8b18aa9d82291"
+      "sha256": "6fe7e376c93c2d0f9c9f0fd377b57b1fd66bf3888b73b77ddaa57e9669077cef"
+    },
+    "apps/docs/content/docs/pl/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "cc1b0dfba0f54513d5e5ac5fa68883bee9fe6f245e8b18d2c90ff0efb9d490a0"
+    },
+    "apps/docs/content/docs/pl/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "ee00a7d40e32e15384c154ddd915c7d2be008f54d34e656a3119a6eb9856bc78"
+    },
+    "apps/docs/content/docs/pl/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "d5a9528de372fbc55b35ca29d3a68e043f0573f783c831507b4c8f80b10aedfa"
     },
     "apps/docs/content/docs/pl/payments/accept-payments/index.mdx": {
       "sha256": "79e16e3691564a10af66dcfab54c47c930088f8805d1683966af8e44e3190bdb"
@@ -23282,10 +23399,10 @@
       "sha256": "5e81902630e67a06d614f5d5b295abd4ef5aa229c18c1a22944edfbf96d3b77d"
     },
     "apps/docs/content/docs/pl/tools/deployment-assets.mdx": {
-      "sha256": "b120f1ee34993b017c39daedf201fb991e79e9bb573dead096d82690e1f6b5cf"
+      "sha256": "b49263ed451305a1604c39a54bdc7293019ffd0129d860b474ce559611d3ab31"
     },
     "apps/docs/content/docs/pl/tools/index.mdx": {
-      "sha256": "bd34e4e6b6403ea5b753279ffd1316dc57f9fe8cefc1b7f55b33176cc46cc751"
+      "sha256": "df9582bc139245cbdbd3468eca1ab2dbbc50a614b56a5f86a2acbebb3f689ca6"
     },
     "apps/docs/content/docs/pl/tools/keychain/adding-signers.mdx": {
       "sha256": "8fc4dd6a3cefbfea010c5d8ba78f00860c88e35b981e0139e7fa04debe010938"
@@ -24368,7 +24485,16 @@
       "sha256": "b54ecdf559981f73bb5d1dab3cc10655d65f68461ca860c5624be4246989bf79"
     },
     "apps/docs/content/docs/pt/migrate-to-solana/index.mdx": {
-      "sha256": "2bd5cda0932058a19facdff58cd8c5a82c75dc180c622881f8c72907be6e5b69"
+      "sha256": "e4dc90c20fa6e6a70582c358a0754d7db3156f6b95f742ff51f6ed33a16be8b0"
+    },
+    "apps/docs/content/docs/pt/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "bb93664cc2c894860bbbb76455b078e9ad6f8e44c4f64c4c1413161f3c86b3b6"
+    },
+    "apps/docs/content/docs/pt/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "7b3e53ce836e37ca6f28af565fb379aabac25f0a93fca84669b3ec6013b8afcc"
+    },
+    "apps/docs/content/docs/pt/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "9a7ebc602cbaceac1cb7118840fa5e39c953c9abeec12ca104e4f3c9381d1445"
     },
     "apps/docs/content/docs/pt/payments/accept-payments/index.mdx": {
       "sha256": "fe9d5c894947b02ebaa010aa6c2c7fd8621817275c31e386b8ed930d54343648"
@@ -24950,10 +25076,10 @@
       "sha256": "6f1caf887da48933894b4c9daea0dd7330c7bf002bb92e71180c3bce51297a2b"
     },
     "apps/docs/content/docs/pt/tools/deployment-assets.mdx": {
-      "sha256": "46e9aeed56a58bdaffb809c79a4ab1e542e77eaf746243812ae9cb8ffce38ba0"
+      "sha256": "ced76ff7671c9c41b4fe3d046a8a3eada196922ef21197845c87d82503388fb8"
     },
     "apps/docs/content/docs/pt/tools/index.mdx": {
-      "sha256": "54bc693b38a27c697376773ae3bb2f3be4a639def2fc6e50e7a29b96bf32a2cd"
+      "sha256": "953ec9a5d71d6cb036d92bf7c062a8b44fed77f2ef372f4b096065d7537b1b25"
     },
     "apps/docs/content/docs/pt/tools/keychain/adding-signers.mdx": {
       "sha256": "fd5da8ab20ff461941bfa69ef4994dfde4f69b322a88dbf28fc3e203f328ab5a"
@@ -26036,7 +26162,16 @@
       "sha256": "075ad031165ac17e63654040b23e91e85fa84793045fabf51a105fc87471c047"
     },
     "apps/docs/content/docs/ru/migrate-to-solana/index.mdx": {
-      "sha256": "d6aa40063dfbf75b29e91e0f7944fc0f5bd295a28db5b0d85731f13d0b01a88a"
+      "sha256": "9b0ef0ac847dad52a753750730309ca9c667eab1859fa0a23e84031ef7fc024b"
+    },
+    "apps/docs/content/docs/ru/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "aca06118f2aca54c5ba1ee163f66773939df1cae5deee551a4a38871b22e3cc6"
+    },
+    "apps/docs/content/docs/ru/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "e1dc9029f9f2e04694ec1ec27847fe4b6e1e0fe73313213628426cdad667f68d"
+    },
+    "apps/docs/content/docs/ru/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "f1873826aa48fba005d701ef9be9933e9301f9ce5e33d98ce1e157d1bbbbfb0a"
     },
     "apps/docs/content/docs/ru/payments/accept-payments/index.mdx": {
       "sha256": "57aa09ba23b86ed752fbd4bdecd0ff50f623a4fafe1bc1431124367c2ba99966"
@@ -26618,10 +26753,10 @@
       "sha256": "4fe2dd7b52e71b84f4da210bdeb87356e3244a14d13a8dd6bd98e093adf235bd"
     },
     "apps/docs/content/docs/ru/tools/deployment-assets.mdx": {
-      "sha256": "c2fd99738edd507aaa90ec2dd5c4dd896cf3d464eb5774f3ccff9f884ced4622"
+      "sha256": "25f883775bcd5a70726eac5be2afa8e9258d296c386120a59730649da7cc648a"
     },
     "apps/docs/content/docs/ru/tools/index.mdx": {
-      "sha256": "46b6c94edc4f302bfbca44b5ea487584450101413567483a250210e801649c7a"
+      "sha256": "bc1a268b94474099bcb81c21ac660a5087b0e2f7ac7bcfc31c4a523727bdef2d"
     },
     "apps/docs/content/docs/ru/tools/keychain/adding-signers.mdx": {
       "sha256": "17311636852d585e701a1aeffd1a3f7ed666e8106c2917c9a104e595864c54b2"
@@ -27704,7 +27839,16 @@
       "sha256": "f29782269c3670f041dd67bd4f613b8788857b0885126359cd2018a383a8b44a"
     },
     "apps/docs/content/docs/tr/migrate-to-solana/index.mdx": {
-      "sha256": "fed224509b978c3cba4b836525c8410e9d5b07c7c1621ac1a85c3151c215ad31"
+      "sha256": "73c0e15f2bcbc76cbc962e4dc9bfcd1dddc72c4a6ab585b14cd37bc4727126e0"
+    },
+    "apps/docs/content/docs/tr/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "4806ec605762977ed9759c78494b038a6eeae07a9ab538c171114ab5880dd36e"
+    },
+    "apps/docs/content/docs/tr/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "8b99261a9c6ca777103ca80c20538cec6c273ede16c2e9fa01e1fa9c08182473"
+    },
+    "apps/docs/content/docs/tr/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "b2e69505bf170e1cba51c7653caf1a2f4ddf94f9ba4e54a5c0f41caf01377ae8"
     },
     "apps/docs/content/docs/tr/payments/accept-payments/index.mdx": {
       "sha256": "243e6e7d69426912cea6da05bcdeda7c8f41c738ff3bf2709c5ea79f4700ed8b"
@@ -28286,10 +28430,10 @@
       "sha256": "30451af919f1ea0416ef7fa2f3cc304956c89471beb6649bda23f1d36326e429"
     },
     "apps/docs/content/docs/tr/tools/deployment-assets.mdx": {
-      "sha256": "fd9ac2cf6c5cbdb3b37b7c1de4fed260ccef6412349397a4937c2d77525771d7"
+      "sha256": "c7780856342402dd05866433298fd17fc71a6eb9217233a6e9ecec92b76eded1"
     },
     "apps/docs/content/docs/tr/tools/index.mdx": {
-      "sha256": "9eabf8adf2281a87250661876bec85fad497e51577112f980c57160b4aa19039"
+      "sha256": "7949dc248cf4f7c93de0159b9cc8299b4ffb717e4d562e5170509751699aa026"
     },
     "apps/docs/content/docs/tr/tools/keychain/adding-signers.mdx": {
       "sha256": "356be66f6243790931d4f0b2adb596ad720fecae748c9e843c1725b560466ca8"
@@ -29372,7 +29516,16 @@
       "sha256": "b033c7a929ad20fc289d76fbf274aa8ac9a3598ff7fffd1d094d932169f13036"
     },
     "apps/docs/content/docs/uk/migrate-to-solana/index.mdx": {
-      "sha256": "220613bb398e7d38e8b7b0a6c7d961b37b40a7a208e259010bd2f4a4e3b276af"
+      "sha256": "6af1bc7fd83a08f21c5d29c16ca633f923606c8d577057814e24d88fac30c4e5"
+    },
+    "apps/docs/content/docs/uk/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "0205d0307fe45dc216ceb976ac8012324e1a116b44d354ed92ebf32bacb9e3be"
+    },
+    "apps/docs/content/docs/uk/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "ac961ad29df1185bfbf204272b249f8da0b9314c47c62980ca1a96e01fd2082b"
+    },
+    "apps/docs/content/docs/uk/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "70b079c3ef6079ff02766438172453599511f1eb1eba31d4924811d96090dee1"
     },
     "apps/docs/content/docs/uk/payments/accept-payments/index.mdx": {
       "sha256": "65133010985cfba22bedc9a83a1ba0306db64fb253de635865f66f63e0c9495c"
@@ -29954,10 +30107,10 @@
       "sha256": "0944d39c56b2ed9160d6d3d575ead5845edde108cfb610e1b09d6586b5dffa51"
     },
     "apps/docs/content/docs/uk/tools/deployment-assets.mdx": {
-      "sha256": "853094bd4723bfc1c4deb71d40560138e0eda9934ac2d13e41e9fad382b8cff2"
+      "sha256": "ac1ba2d93c28f9c29b1d6fd7d2709054736290a810c0bfebc6346a0b5c064ad4"
     },
     "apps/docs/content/docs/uk/tools/index.mdx": {
-      "sha256": "1b7428c84cc79a6555e42834f5bd7ee240da416e444404a1591750efc90ef815"
+      "sha256": "795b044caabba5150456fd8133099b5df60f89019d6fd3221e6efd9851c90fc7"
     },
     "apps/docs/content/docs/uk/tools/keychain/adding-signers.mdx": {
       "sha256": "b4f41b783f07a3def4dd90f4758e4715728f078173e03960db0a6ab7acdc1aca"
@@ -31040,7 +31193,16 @@
       "sha256": "b3862e6aedf49f8b9693f468372358814af9fcf34959466bd99b214b32a8e4ce"
     },
     "apps/docs/content/docs/vi/migrate-to-solana/index.mdx": {
-      "sha256": "c158277c024b578cfe6f6cb27e68c41d73aa3c3cbe7d30f5a57a16eef3d49d38"
+      "sha256": "648071b7e61a752dfe92d0c65e44cf4f722f3af748a551f5b5ccd696933c30a6"
+    },
+    "apps/docs/content/docs/vi/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "149462728e643f163ce027be9c6a41577c0e274ee2ad4918613a65a2ea7c8d51"
+    },
+    "apps/docs/content/docs/vi/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "8e8b8825ae1649a7e5987ba3ffd6ea5012e3851e570ea6469b1cc07d4be53f21"
+    },
+    "apps/docs/content/docs/vi/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "8a62717cb80aab51e49612aa3779516aa2b9813fd16fd17b09746bc9be3dd335"
     },
     "apps/docs/content/docs/vi/payments/accept-payments/index.mdx": {
       "sha256": "b7ad2e57d2444d00c6364ed11f0bb3ff018ce8d9893f128c46c197c4e0ba79f0"
@@ -31622,10 +31784,10 @@
       "sha256": "cbfcc2f216e78bd50ae45af439ca5fa4c255435f07e6482366106c8fd0891c34"
     },
     "apps/docs/content/docs/vi/tools/deployment-assets.mdx": {
-      "sha256": "2a9f7aba87fa375d94be266709e08d1c95d5020427bf409e2cb939d200421856"
+      "sha256": "ac16faf1d695aeeb5a576263d4b3d00120ca17b039ff675df6ce53f9c7b5b558"
     },
     "apps/docs/content/docs/vi/tools/index.mdx": {
-      "sha256": "caf5e0cf08daa8a87bfb5365bb157c60e0a6cf1156d79673b5d34bd03d6f32ce"
+      "sha256": "a37a691b58642e82855c7a606643a5b17330f363f820027b720d466369041fdd"
     },
     "apps/docs/content/docs/vi/tools/keychain/adding-signers.mdx": {
       "sha256": "b47ef017b956885000ba1b50473a0222b5fef0958f7eb73ffa7b044a5f2ab6a3"
@@ -32708,7 +32870,16 @@
       "sha256": "186ad9e3dffb382f4628affe60f69c5bae069d7bca96049fa7b24473c655ae2e"
     },
     "apps/docs/content/docs/zh/migrate-to-solana/index.mdx": {
-      "sha256": "9d2fb59b97ca5bc2fff9a05014cc0ee35b116478c45ea90c09841733ad7aba89"
+      "sha256": "8e326b404d1d6eb19259cef8fbcfc92bc37753d8b4e5f496793aaa207c04c6c2"
+    },
+    "apps/docs/content/docs/zh/migrate-to-solana/starknet/complete-guide.mdx": {
+      "sha256": "9bf41ffb5eedf8b08d06d26db6353261d6815aa50cc9fb6858fa71af61807e77"
+    },
+    "apps/docs/content/docs/zh/migrate-to-solana/starknet/cryptography.mdx": {
+      "sha256": "56350bbf2cbd013fda2aaea579db83bebe2c1a36dcc1c8095938b794cb8b42a0"
+    },
+    "apps/docs/content/docs/zh/migrate-to-solana/starknet/privacy.mdx": {
+      "sha256": "0bfddd4ce8b123dac20057210720b99efc12b744ffd3643f6ee92964c570b42f"
     },
     "apps/docs/content/docs/zh/payments/accept-payments/index.mdx": {
       "sha256": "1fcd79c53df87a96f70fb521d4c21e266059a66d83e3c67f89746e0f43592098"
@@ -33290,10 +33461,10 @@
       "sha256": "5279ca2d787adcd5bb94ecbb9a4b4b314108a39a2e973aac6aa30b59f64f05b5"
     },
     "apps/docs/content/docs/zh/tools/deployment-assets.mdx": {
-      "sha256": "b0b6271613e28e6c9f4bd3b52c3d078529fbc39ab728730e41a28b9d7c6fd292"
+      "sha256": "c208640aaaa8e3f37f8fa5a53d29623e666babcdcfb8501ea50bbf21c005867e"
     },
     "apps/docs/content/docs/zh/tools/index.mdx": {
-      "sha256": "d1d286a044fa6f3e9f8522859a5073a20b7f5898191a8a8969ec3cea2015d388"
+      "sha256": "c157be14aade2b13a59f7e4e94a3047e72e013d45556fb603d2c8cb13e8157df"
     },
     "apps/docs/content/docs/zh/tools/keychain/adding-signers.mdx": {
       "sha256": "ac1db2614abc317dde37440ea2e9a9d9b2042babcd484f188beb4b62f80aed02"
@@ -33989,61 +34160,61 @@
       "sha256": "afd32bbef5fb462686c7c16078718b25a50dadce6f15ba17e599db2fb2e5c451"
     },
     "apps/docs/content/navigation/ar/labels.json": {
-      "sha256": "0fd4858b93566da6f8365e0ea5ae8475b6b449d91e0418386883e5ab00a33715"
+      "sha256": "903f2d50866e1213cf84c36932c273d3d2b896d11e7bd743efd452609431b1f1"
     },
     "apps/docs/content/navigation/de/labels.json": {
-      "sha256": "e7825d28f8cb860e8fa8c966f7673594d86c25a1a5a4470aa465cd055489e01b"
+      "sha256": "2dcb2b2b841358cbbc453498bd15de6f9f1b5833015e749e684d92e3c9d12cef"
     },
     "apps/docs/content/navigation/el/labels.json": {
-      "sha256": "518f3c6d5a3b310e90dc9b5e32ac8bfcbd927c38ed04fe98d774ca49f65b7602"
+      "sha256": "43c838c57c860b34f1bd4761bfe9286ebc9de20534ee3e2c938768504f24f252"
     },
     "apps/docs/content/navigation/en/labels.json": {
-      "sha256": "72fe1cc1b72501016c5e7d292a539676bf6dae5e4053c4a65e302cb2e4d19b59"
+      "sha256": "baf5ac66a66c5869a5a2533bac4d512c2d682602fbc0f89f03201d4a38df664b"
     },
     "apps/docs/content/navigation/es/labels.json": {
-      "sha256": "48bc4e3b632a4f473b22ed1c10ef3def94ff8f376201a4db64f60d56b6770266"
+      "sha256": "3cd6e9f90e7e21cc8dc822c13b45d52c2463eb9a33a0ffa97babdc38de8de788"
     },
     "apps/docs/content/navigation/fi/labels.json": {
-      "sha256": "6eed7ff0c4129d089077656ce82dba1bd22e6e69d98f361b386b15d5ddaed0b1"
+      "sha256": "d42adbd1676166bbe5a8aca84c4d516aac2ff7e8c03f09e7a64d0d94979b4e97"
     },
     "apps/docs/content/navigation/fr/labels.json": {
-      "sha256": "d2db63a8efcd073a527db1f0f1d30cb03c7b6fcc6e0d8b37e888ad2c40d91a5d"
+      "sha256": "fadb23e8edd57accc673f7906e6321b694f8febe0bc6aca0ddf36c3192ada689"
     },
     "apps/docs/content/navigation/id/labels.json": {
-      "sha256": "dc5d0039a2fb45d0c6bd2c546f559f94d11a835889f5cfd3106d2907377c62cc"
+      "sha256": "4b15f14176c6985cdfc4efeb28241c66694aee13a20a7e542f88ac47d29fc4c2"
     },
     "apps/docs/content/navigation/it/labels.json": {
-      "sha256": "8d325f036f0fb0c486dc70f7f5e8fa30a39da330b38cf0be5005369266fde85b"
+      "sha256": "da08eadb4fba9ba97dc31f9a77fa7955f31603f8df1e8e7496304b7d0daf792a"
     },
     "apps/docs/content/navigation/ja/labels.json": {
-      "sha256": "9db299877b762b0f9b619f1f2135e25fdafbf8454238c5929287545773efab67"
+      "sha256": "ea249b50b35a2acca19d19c56adb42a927b69a5c7628f00d9222af21cc483ea6"
     },
     "apps/docs/content/navigation/ko/labels.json": {
-      "sha256": "e3874f8913d723243b1eca6aa9accfdcdcede069589ed224fcea972fa074bc45"
+      "sha256": "7626688392fb5f604f068e26a67ce5b75224fa7fc91b6404aba5b3e66cf1131e"
     },
     "apps/docs/content/navigation/nl/labels.json": {
-      "sha256": "51844f4d7f0ee07268d0d66a9afe36fa5711841ada5ec50d108c6ec29862115a"
+      "sha256": "67e9d5d54bad432f7153a0cff1ce6e224b31d48c7eae60a47c6dc3b0cd2ac7ad"
     },
     "apps/docs/content/navigation/pl/labels.json": {
-      "sha256": "65ce420343de416888669b4b977728a3b069a30a2f5e965165df01649c3bcd2c"
+      "sha256": "7f226df4308ee28e214fed0d33e97ef416f4eb91f0abfcc03eb2e86e310021eb"
     },
     "apps/docs/content/navigation/pt/labels.json": {
-      "sha256": "179e47dfa81e5f41f49807ae5ebff95b2fde513702f95855315dd88f4cbd2657"
+      "sha256": "e7862c7249eee27d5b10f1500d6c4c610aeb8397e78188fbafc5c0470326bd86"
     },
     "apps/docs/content/navigation/ru/labels.json": {
-      "sha256": "ff20a3e59a3e0469675b96655ef5c0ebf10299d6c6ced1a7d724ff8f7ac6ae9b"
+      "sha256": "dfcc0b2f39eb7553628aeedc93a1d89615272e4e300a0ab524d67142836d57f3"
     },
     "apps/docs/content/navigation/tr/labels.json": {
-      "sha256": "c23defdee1c47377c58c8f593e5807b8ff3eb9eeb64bfbe8eeaafbfa3c02dd5d"
+      "sha256": "fbc691ef70efae49122fdcc8b01e966fb95489d9fa3e0fa70f91ca13dcbff734"
     },
     "apps/docs/content/navigation/uk/labels.json": {
-      "sha256": "55dcf5330c374639234e58c6d906cbaa10af07b5608b7836f82115d3fbcb1441"
+      "sha256": "f9bbb2f07194369c337e09619ccd58cfc86826074b4922132fae9998756d73bf"
     },
     "apps/docs/content/navigation/vi/labels.json": {
-      "sha256": "2664aa8ecbf42f5cf76ca256724e07a7b94374651bef0346fa142176aeb016a8"
+      "sha256": "3774b7300f0c0eb9885f125db3948272d47d3da9df7910c3e2e31e0a9774de63"
     },
     "apps/docs/content/navigation/zh/labels.json": {
-      "sha256": "02e72bb7ec2d4eb53a85fe0768d3afb4c2277c10f3bb77a939a7c821bee0efb1"
+      "sha256": "f11ac6dbd857f3760840da9fbf4c93016c90cb4af93358d00e071058d71b09fd"
     },
     "apps/web/content/learn/ar/exploring-solana-applications.mdx": {
       "sha256": "1aedb4e19b7399649f89ec0b5a5731bc565107bf6bb1e2680449c9cfc198b73a"
@@ -34787,61 +34958,61 @@
       "sha256": "44149c7ea97d8875daa24ff1d7f90af3ea93eeb353b2dda587079f7e09dc993e"
     },
     "packages/i18n/messages/media/ar/common.json": {
-      "sha256": "1ed229ba7328535b568716b9bad5fa43809245705a14f0cab0b1dd1ff5ce9a3e"
+      "sha256": "3eaf90c37d6830b8839b9808175c6a6e16ee0e8c4394eee1a3ca2ff9074cc18f"
     },
     "packages/i18n/messages/media/de/common.json": {
-      "sha256": "ac0093865c5802b672f450f73e32ee0e948afca5839bf7a2404e4a3daebfcb28"
+      "sha256": "61576b38ac55ae714ae3af72c83639dd6226c7bb2cfa108e16d620f04e4787e0"
     },
     "packages/i18n/messages/media/el/common.json": {
-      "sha256": "241ad267870f269bb36f877fa8d2c5ca7b6ee80247e1fc6cb9d5356bd65adacd"
+      "sha256": "fbb0df88ca883b3cda8e0d10d43700dd3713656e80ffa71ca1e0c4e0416e922f"
     },
     "packages/i18n/messages/media/en/common.json": {
-      "sha256": "fe5f40ec1c5501aa38d4af7782bfe3bdb1ac5a104314dffe34ad1a482c7e02eb"
+      "sha256": "dedc3e897e7e1047a125ee586e7fed7dce4ea5549466c3bf8d87ac31b463de43"
     },
     "packages/i18n/messages/media/es/common.json": {
-      "sha256": "bab13c75bccb773f4e07bf6fadf840e3e0472d046a02ce87921cb187a573b21b"
+      "sha256": "fe66186936639fcd8bbb9b555dbbb9f4dd8355a68604fbc0d82f0a8a821b52b6"
     },
     "packages/i18n/messages/media/fi/common.json": {
-      "sha256": "c4cacbff9fea0edb95c985b32c009dc34e95c7a7c70ce2d1af1c5c4c48c9a443"
+      "sha256": "4dcff80967cca99362e689b12917b4c4b658df8e64c6beb5e7b002839672d5cf"
     },
     "packages/i18n/messages/media/fr/common.json": {
-      "sha256": "a40ef6c872dbce2b3f7b3367aef1f5fa9fbbe3a6006680d7cfb1d014f806a45f"
+      "sha256": "f7788223404eac84c5316988f714b0a8f73d6b5afd879ded166ed7d489d296f9"
     },
     "packages/i18n/messages/media/id/common.json": {
-      "sha256": "8d354f2fbaf3041421ed5cfe21a22656816f262a9028dc68a67184f741d6f038"
+      "sha256": "c475abb100f626062dd83183bdf41c912af4f3e0a4424a563d3f9e1ba4d9d184"
     },
     "packages/i18n/messages/media/it/common.json": {
-      "sha256": "02c7cd5c98494f43b4ddb256ac30717bf52fe35d2de40c094abc1b07e8c6be95"
+      "sha256": "7c1fe793b013965fbe52f3a1c8220473c7ffc139d008cd28be89b62fa95d6bd9"
     },
     "packages/i18n/messages/media/ja/common.json": {
-      "sha256": "125f4df988506142769484ae2b4a2c28c7d1e8891380358b7869d1f73204a755"
+      "sha256": "9d47ed5ec765febe760297c92e38d449e1de9165a09ccc0314bc15eaf5b7677f"
     },
     "packages/i18n/messages/media/ko/common.json": {
-      "sha256": "c7c4014882ce290f41697f8f5ef61a474416830ed61cd4f848065bc72ddd1cd9"
+      "sha256": "145d7c5293f89e19736c525b4718109ecba88d7c662b0c9dc09c3981f8a4d813"
     },
     "packages/i18n/messages/media/nl/common.json": {
-      "sha256": "f14fa8e6ee702cf6ae9dbafced34e47d08cacf9591f490de75e9515909ead569"
+      "sha256": "ef0669ec2ae8934e0cd930893b12b29a60143525f29368ab0642ae10893a264a"
     },
     "packages/i18n/messages/media/pl/common.json": {
-      "sha256": "c8c6d2873149645958d8a72cffa3cda86d6bf492391e4d3c5e4f1f964fec4f26"
+      "sha256": "c3f3f1bd206b5ad11d45aec3516758a1bff8babdf6d2cf1e5c508c98e85317af"
     },
     "packages/i18n/messages/media/pt/common.json": {
-      "sha256": "dac4559e90ff6aff5251ed4c68699e6f4ff07c806273c572919241e50446f653"
+      "sha256": "c054592af270201e94f834f2c0018c999164649a5cd77226528ab3e704774f16"
     },
     "packages/i18n/messages/media/ru/common.json": {
-      "sha256": "f8b1fdd5ce5ee5d41f645f42b4cf367b1dac533f23c8032cffa2c7f8a4e99c87"
+      "sha256": "32118cc4cb2e2c6969ad0b825c939138ce7594f90826a2967f554d3059132207"
     },
     "packages/i18n/messages/media/tr/common.json": {
-      "sha256": "b78fc74a932353e2e8bc5356a9966f76d3c6b4d898eaa21fd2b10400891f92d2"
+      "sha256": "8ddf58cb524784913b1907b279d2ca54abbc06b8de12d1a58657b58923b11898"
     },
     "packages/i18n/messages/media/uk/common.json": {
-      "sha256": "0c3b2b5aef76333248c7b4571a8e9094335f7471d29a5313fab4591b04bb3da1"
+      "sha256": "a6021f5b0e1d17ea35139c7fefd3ffb945bac13538ece475f872ec51ea04e56b"
     },
     "packages/i18n/messages/media/vi/common.json": {
-      "sha256": "f0bcc9fc38109048b59ea047168ee24630d1dca795da7845b54c78803ab53674"
+      "sha256": "c5a806dce6151794beb3d2e8077b21aaabd48bda6b75f217f52cd949523ce2a2"
     },
     "packages/i18n/messages/media/zh/common.json": {
-      "sha256": "1d318c37fa1a190d12c4c3cc32a990f2f1bbaddfac088f68bd4a3a51f7db53fc"
+      "sha256": "89173606836a761f98503fb3d9427d1f96f95f0b412e6bb366bc2a363e010f18"
     },
     "packages/i18n/messages/templates/ar/common.json": {
       "sha256": "265927b22b5222f12d6faced23363c001adab88afc3b3026030ee5c7407e8953"
@@ -34901,61 +35072,61 @@
       "sha256": "1df76877e6636fd468cfb0d917c94fb44cb5990c47c28adbd21ebf314da97cf7"
     },
     "packages/i18n/messages/web/ar/common.json": {
-      "sha256": "8f6bf5a9016d9e6460c7f05abd93862817c7d5610fb5e4f46fee364d0666f5df"
+      "sha256": "e91195e67f2c333f258d54257855fb8a3bacd94bad6ce3e962f0d0e0d67386be"
     },
     "packages/i18n/messages/web/de/common.json": {
-      "sha256": "bb0ddd9cd8072a495e5425b2fe41f6e0b6381069d975fca4bc59aea01441a254"
+      "sha256": "9df1b9f19b9ac4d0e7756d18bc0481f37defe7b8fb0ec2981d309784b00333f8"
     },
     "packages/i18n/messages/web/el/common.json": {
-      "sha256": "f30d4b1315dc164e3a82c09ec9d15519b9c98244cfddc0fac41cb4220b5f8893"
+      "sha256": "8405e4257dd88c65b9768b143773366d950e82023e1d95b8db777f42915c118e"
     },
     "packages/i18n/messages/web/en/common.json": {
-      "sha256": "f1ce4170e96e33c6f0f06923e9d576a0d393a1cf60d0a1c08bfb45d6d9234a8f"
+      "sha256": "97cdde847b29e0594a999822e07116af736e0c675cc93cfa41495d1343512fd9"
     },
     "packages/i18n/messages/web/es/common.json": {
-      "sha256": "d0e142b73621fd97624fee944c60ced7b0bd34c2ded0c5e63ff43fcdcb8319e1"
+      "sha256": "5507f43bc39dcf2d6431cbfa0230d00f9a2259fae034b1b272a1895ac5ae2d5d"
     },
     "packages/i18n/messages/web/fi/common.json": {
-      "sha256": "067f8b72b441b36a44f1919e3d2014c4a4274f889f6c86eef1aaec94f84b0846"
+      "sha256": "0c132e127737cd2e97ac0b59b4fc9380ea23c8e23157c1f85a830a48c1b139e4"
     },
     "packages/i18n/messages/web/fr/common.json": {
-      "sha256": "2b35ce89ab24b3a59389906f5013cfdf1399aee530638b41a9c6837193c8edf4"
+      "sha256": "3894e67eac9fea58b231cb6b7868399e2a3166e4374b374b0fc84ea22f416b19"
     },
     "packages/i18n/messages/web/id/common.json": {
-      "sha256": "499a133b10380b5f9461ea6358f6d04a18be65b8e10f82b1c23e2a194f3d698f"
+      "sha256": "57f3e2a4a8a8479536a2c1f8fabbda1961de0d8d0293f2e89540c0759920853c"
     },
     "packages/i18n/messages/web/it/common.json": {
-      "sha256": "e7bd72c2b8cf75ca9b5b5c1a7b729f3cbfa71a8fdcb24dc4ed89ae4feee69afa"
+      "sha256": "9e9fb154fe6b92aa8f81ff9e8e201eb9baba54d9e5bd40cef79ecccddffc1c26"
     },
     "packages/i18n/messages/web/ja/common.json": {
-      "sha256": "368c241e44ec29b24bbfb7306766538a4cbbe86d222a4a71572c96e4554a7991"
+      "sha256": "d39d6dd0212b5a0f3463ddfd504a61b139803e561cd7ec81fd4aab9b12af770e"
     },
     "packages/i18n/messages/web/ko/common.json": {
-      "sha256": "7d5baad49af677a59e5f9bc9c7a7a4fab10dfe6d2ab4568331f3cbbaa4e4093d"
+      "sha256": "9b6649796fbc882889c9edba9df4e9e2bcecdc716cd85b5e816bc007dc3db3b6"
     },
     "packages/i18n/messages/web/nl/common.json": {
-      "sha256": "33ec1755bfa70e3748b718fb8711ab0270f8302c6c0e07f4f2f036ef946a0e64"
+      "sha256": "9fafd46c925696a32862caa4c429b0d950f50e945f8ce726db428cf5e31f46e1"
     },
     "packages/i18n/messages/web/pl/common.json": {
-      "sha256": "149f9cf616e84fafa38ecba0adceefd5e97e19320b0fa903368eaa1e5a2c87d1"
+      "sha256": "0ffbea2c33a956a9df17b7f1342cce9e6947affee869d35c2b25a23afef66778"
     },
     "packages/i18n/messages/web/pt/common.json": {
-      "sha256": "68d781756af284f4690f9700e21a79b7984627e831cb960f3d26a2fcafadfea1"
+      "sha256": "73202aa1dc054187a8f9769e38ee80f0f1acb2e5008b1ee4b6d60adfe4589b3e"
     },
     "packages/i18n/messages/web/ru/common.json": {
-      "sha256": "01b70aa206538a5c934dccd8cf959e3a1ff7c08d9ae04c900bcb3c57cf5d6a1f"
+      "sha256": "c1bc4da7b4f4b0bbec41192cfc6d7c206b74589af63bfd189806d7bdc8aeeed8"
     },
     "packages/i18n/messages/web/tr/common.json": {
-      "sha256": "a64047ed380ad69388f6df7872211ada17cba4cccd273cb42e1770abefbc14d3"
+      "sha256": "4b3d0502743a9d0483c00f91a11c2280341425901fbaaeb1061c1922991ba29d"
     },
     "packages/i18n/messages/web/uk/common.json": {
-      "sha256": "3f1c78e96802e15d4fb9a6736a4288e018db5833753d2e35f7f8cf42444f4a56"
+      "sha256": "774395aaa66412bcbd04e1a103f18cdc503fb56e002329efe40eabdd5373fe01"
     },
     "packages/i18n/messages/web/vi/common.json": {
-      "sha256": "3725bc33914e0ce5d6fe8c7ebb7ebeff64519d2b21d09913f15e47153209dad1"
+      "sha256": "4f6e2cad19ae622e5f105bc847cf0fdcf65b91de1c7838ac916be71bae69f760"
     },
     "packages/i18n/messages/web/zh/common.json": {
-      "sha256": "2d98cf516063ff829dfaa67d2af3607f47602e8164f1195a63a904f3002a2f56"
+      "sha256": "ed5674aecf596f96dac08f0800b93e0530345f19b38463b33b39977e6f67c221"
     }
   }
 }

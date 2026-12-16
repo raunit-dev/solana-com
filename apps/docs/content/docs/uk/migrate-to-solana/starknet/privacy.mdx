@@ -1,0 +1,250 @@
+---
+title: "Перенесення функцій приватності та ZK зі Starknet на Solana"
+sidebarTitle: "Приватність і ZK"
+description: "Зіставлення Tongo, STRK20, Garaga і STARK-доказів у Starknet із Confidential Balances, захищеними пулами, Sunspot і верифікацією Groth16 у Solana."
+type: guide
+---
+
+Tongo, STRK20 і Garaga мають аналоги в Solana, але жоден із них не приховує те саме. Цей посібник порівнює, що розкриває кожен варіант, перелічує варіанти для анонімних переказів і переносить схему Noir за допомогою Sunspot.
+
+## Коротко [#at-a-glance]
+
+Знайдіть найближчий аналог інструмента, яким ви користуєтеся у Starknet, а потім прочитайте розділ про відмінності.
+
+| У Starknet | Що приховує | У Solana |
+| --- | --- | --- |
+| [Tongo](#encrypted-balances) | Баланси та суми | Confidential Balances |
+| [STRK20](#shielded-pools) | Відправника, отримувача та суму всередині пулу | Захищений пул. Вибір залежить від того, що потрібно приховати. |
+| [Тіньові акаунти](#shielded-pools) | Зв’язок між користувачем і його активністю в DeFi | Прямого еквівалента немає. Див. розділ про приватний DeFi нижче. |
+| [Noir із Garaga](#noir) | Усе, що ваша схема тримає в таємниці | Noir із Sunspot |
+| [Позаланцюгові докази Cairo](#stark-proofs) | Нічого. Він доводить обчислення. | Доказ zkVM, обгорнутий у Groth16 |
+
+## Зашифровані баланси: від Tongo до Confidential Balances [#encrypted-balances]
+
+Це найближчий аналог. Tongo і [конфіденційні перекази](/developers/docs/tokens/extensions/confidential-transfer) Solana мають спільну архітектуру: баланси — це шифротексти ElGamal, а докази з нульовим розголошенням підтверджують коректність кожного переказу. Обидва приховують суми. Задіяні акаунти та токен залишаються видимими.
+
+<Columns cols={2}>
+<Card title="Tongo">
+
+- Контракт-обгортка для кожного токена ERC20.
+- Окремий ключ Tongo зберігає зашифрований баланс.
+- Докази генеруються на стороні клієнта.
+- Підтримуються аудитор і ключі перегляду.
+
+</Card>
+<Card title="Confidential Balances">
+
+- Розширення, яке емітент вмикає під час створення mint.
+- Кожен token account налаштовує ключ ElGamal.
+- Докази генеруються на стороні клієнта й перевіряються нативною програмою.
+- Для mint можна задати ключ аудитора, який розшифровує суми переказів.
+
+</Card>
+</Columns>
+
+<Steps>
+<Step title="Внесення">
+
+Перемістіть токени з публічного балансу на очікуваний конфіденційний баланс.
+
+</Step>
+<Step title="Застосування">
+
+Застосуйте очікуваний баланс до доступного конфіденційного балансу.
+
+</Step>
+<Step title="Переказ">
+
+Надішліть зашифровану суму на очікуваний конфіденційний баланс отримувача.
+
+</Step>
+<Step title="Застосування отриманих коштів">
+
+Отримувач застосовує свій очікуваний баланс до доступного конфіденційного балансу.
+
+</Step>
+<Step title="Виведення">
+
+Отримувач переміщує токени зі свого доступного конфіденційного балансу назад на публічний баланс.
+
+</Step>
+</Steps>
+
+<p className="sol-caption">Життєвий цикл конфіденційного балансу в Solana.</p>
+
+Оскільки розширення задається для mint, додати його до наявного токена не можна: вирішуйте до того, як [створите mint](/developers/docs/tokens/extensions/confidential-transfer/create-mint). Емітентам варто прочитати [посібник для емітентів](/developers/docs/tokens/extensions/confidential-transfer/issuer-guide), а розробникам застосунків — [посібник з інтеграції](/developers/docs/tokens/extensions/confidential-transfer/integration-guide).
+
+## Захищені пули: STRK20 у Solana [#shielded-pools]
+
+STRK20 приховує відправника, отримувача та суму переказів усередині свого пулу. У Solana є кілька захищених пулів, і вони відрізняються тим, що приховують і кому ви довіряєте. На момент написання цього посібника жоден із них не збігався зі STRK20 за всіма пунктами, тож обирайте залежно від того, що має приховувати ваш застосунок.
+
+| Варіант | Приховує, хто здійснює транзакції | Приховує суми | Перед інтеграцією |
+| --- | --- | --- | --- |
+| [Privacy Rings: Default Ring](https://www.helius.dev/docs/privacy) | Ні. Відправник і отримувач публічні. | Так, а також актив | Працює й не потребує дозволів. |
+| [Privacy Rings: anonymous Custom Rings](https://www.helius.dev/docs/privacy) | Так. Транзакцію надсилає релеєр. | Так, а також актив | Чи вони вже працюють, дивіться на [сторінці безпеки](https://www.helius.dev/docs/privacy/security). |
+| [Umbra](https://docs.nimbusprivacy.xyz/) | Так, усередині пулу. Отримувач бачить відправника. | Так, а також токен | Доступ надає команда, а набір аттестаторів співпідписує кожен переказ. |
+| [Privacy Cash](https://github.com/Privacy-Cash/privacy-cash) | Розриває зв’язок між внеском і виведенням. | Ні. Суми внесення й виведення публічні. | Переказів усередині пулу немає. Переконайтеся, що внески відкриті. |
+| [Приватні платежі MagicBlock](https://docs.magicblock.gg/pages/ephemeral-spl-token/private-payments) | Ускладнює зв’язування з отримувачем. | Ні. Суми видно в Solana. | Хостований API, що спирається на довірене середовище виконання. |
+
+<Warning>
+
+**Перевірте модель довіри**
+
+Деякі варіанти покладаються лише на докази з нульовим розголошенням. Інші додають комітет, який співпідписує, або довірене апаратне забезпечення. В усіх них депозити та виведення коштів публічні, а приватність слабшає, коли пулом користується мало людей. Ознайомтеся з аудитами кожного проєкту та перевірте, хто може призупинити його роботу, оновити його або розшифрувати його дані.
+
+</Warning>
+
+### Найближчий дизайн: Privacy Rings
+
+[Solana Privacy Rings](https://www.helius.dev/docs/privacy) мають той самий дизайн, що й STRK20. Приватні баланси — це нотатки, витрачена нотатка публікує nullifier, а кожен користувач має ключ перегляду. Custom Ring — це програма, що додає власні правила, як-от списки дозволених, заморожування та ключ аудитора, і вона може бути анонімною.
+
+<Columns cols={2}>
+<Card title="STRK20">
+
+- Один контракт пулу для всіх токенів ERC20.
+- Докази використовують S-two і перевіряються секвенсером.
+- Подати транзакцію може paymaster, тож адреса користувача не потрапляє в мережу.
+
+</Card>
+<Card title="Privacy Rings">
+
+- Один пул для SOL, токенів SPL і токенів Token Extensions.
+- Докази Groth16 перевіряються програмою Solana.
+- За замовчуванням доказ генерує ваш RPC-провайдер, або ви створюєте його локально.
+
+</Card>
+</Columns>
+
+### Приватний DeFi замість тіньових акаунтів
+
+Тіньові акаунти STRK20 дозволяють користувачеві утримувати DeFi-позиції із захищених коштів, не пов'язуючи їх з основним акаунтом. У Solana прямого еквівалента немає. Найближчі варіанти:
+
+- **Обмін із захищеного балансу.** Privacy Cash виводить кошти на тимчасовий гаманець, обмінює їх на Jupiter і вносить результат назад.
+- **Програми, що викликають пул.** Privacy Rings дозволяють програмі переміщувати приватні баланси через CPI. Див. [приклади ескроу та обміну](https://github.com/helius-labs/zolana-examples).
+- **Приватний стан програми.** [Arcium](https://docs.arcium.com) виконує обчислення над зашифрованими даними за допомогою багатосторонніх обчислень, а [MagicBlock Private Ephemeral Rollups](https://docs.magicblock.gg/pages/tools/tee/introduction) виконують логіку програми в довіреному середовищі виконання.
+
+### Створіть власний пул
+
+Якщо жоден варіант не підходить, у середовищі виконання є все потрібне для екранованого пулу: сисколи BN254 для перевірки Groth16 і сискол Poseidon для дерев Меркла. Пишіть схеми на Noir із [Sunspot](#noir) або почніть з відкритих [програм Privacy Rings](https://github.com/helius-labs/zolana). Тоді на вас лягають довірене налаштування, аудити, релеєр і робота із залучення достатньої кількості користувачів, щоб пул був приватним.
+
+## Схеми Noir: від Garaga до Sunspot [#noir]
+
+Ваші схеми Noir переносяться без змін. Змінюються бекенд доказів і верифікатор. [Sunspot](https://github.com/reilabs/sunspot) перетворює скомпільовану схему на Groth16 і генерує програму-верифікатор Solana, адже сисколи BN254 у Solana роблять перевірку доказів Groth16 в ончейні дешевою.
+
+<Columns cols={2}>
+<Card title="Starknet з Garaga">
+
+- Barretenberg створює доказ UltraHonk.
+- Garaga генерує контракт-верифікатор на Cairo.
+- Garaga форматує доказ як calldata з підказками.
+- Без довіреного налаштування для кожної схеми.
+
+</Card>
+<Card title="Solana з Sunspot">
+
+- Sunspot створює доказ Groth16 розміром у кілька сотень байтів.
+- Sunspot генерує програму-верифікатор, яку ви розгортаєте.
+- Ваша програма викликає верифікатор через CPI.
+- Кожна схема потребує довіреного налаштування.
+
+</Card>
+</Columns>
+
+```bash
+# Compile the circuit and solve a witness with Noir
+nargo compile
+nargo execute
+
+# Convert the circuit, then generate proving and verifying keys
+sunspot compile target/my_circuit.json
+sunspot setup target/my_circuit.ccs
+
+# Prove, then check the proof locally
+sunspot prove target/my_circuit.json target/my_circuit.gz \
+  target/my_circuit.ccs target/my_circuit.pk
+sunspot verify target/my_circuit.vk target/my_circuit.proof \
+  target/my_circuit.pw
+
+# Build the verifier program and deploy it
+sunspot deploy target/my_circuit.vk
+solana program deploy target/my_circuit.so
+```
+
+<Warning>
+
+**Перед випуском**
+
+`sunspot setup` виконує довірене налаштування з однією стороною, що небезпечно для продакшну. Натомість проведіть багатосторонню церемонію за допомогою [інструмента довіреного налаштування](https://github.com/reilabs/trusted-setup). Sunspot також фіксує версію Noir, тож перегляньте його README. [Приклади Noir](https://github.com/solana-foundation/noir-examples) показують програму, яка перевіряє доказ через CPI.
+
+</Warning>
+
+## Докази STARK і верифіковані обчислення [#stark-proofs]
+
+Більшість застосунків Starknet ніколи не перевіряють STARK напряму. Якщо ваш так робить, наприклад, доводить програму Cairo офчейн і фіксує результат в ончейні, то у Solana шаблон інший. У Solana немає сискола верифікатора STARK, а сирий доказ STARK завеликий для транзакції. Доведіть обчислення в zkVM, загорніть доказ у Groth16 і перевірте його в ончейні.
+
+[Bonsol](https://docs.bonsol.org/) пакує цей потік: ваша програма запитує виконання, прувер запускає його в zkVM RISC Zero, а Bonsol перевіряє загорнутий доказ у Solana, де ваша програма може діяти на основі результату. Доведену логіку потрібно переписати з Cairo на Rust.
+
+<Columns cols={2}>
+<Card title="groth16-solana" href="https://github.com/Lightprotocol/groth16-solana" arrow>
+
+Перевіряйте докази Groth16 зі схем circom або gnark у власній програмі.
+
+</Card>
+<Card title="Довідник із сисколів" href="/developers/docs/core/programs/syscall-reference" arrow>
+
+Перегляньте сисколи BN254 і Poseidon, доступні програмам.
+
+</Card>
+</Columns>
+
+## Контрольний список перенесення [#checklist]
+
+Пройдіть ці пункти, перш ніж остаточно обирати архітектуру.
+
+- Перелічіть, що ваш застосунок приховує сьогодні: суми, контрагентів чи актив.
+- Виберіть варіант, що приховує щонайменше стільки ж, перевірте його модель довіри та повідомте користувачам про будь-які розбіжності.
+- Визначте щодо Confidential Balances до створення мінту.
+- Заплануйте церемонію довіреного налаштування для кожної схеми Groth16.
+- Замініть Pedersen і Poseidon на полі Stark у кожній схемі та програмі. Див. [геш-функції](/developers/docs/migrate-to-solana/starknet/cryptography#hashes).
+- Визначте, хто зберігає ключі аудитора та ключі перегляду і як їх розкривають.
+- Проведіть аудит схем та інтеграції верифікатора.
+
+## Наступні кроки [#next-steps]
+
+<Columns cols={3}>
+<Card title="Підписи та криптографія" href="/developers/docs/migrate-to-solana/starknet/cryptography">
+
+Замініть підписи, геш-функції та криві Starknet.
+
+</Card>
+<Card title="Повний посібник" href="/developers/docs/migrate-to-solana/starknet/complete-guide">
+
+Зіставте контракти, акаунти, комісії та інструменти з аналогами в Solana.
+
+</Card>
+<Card title="Конфіденційні перекази" href="/developers/docs/tokens/extensions/confidential-transfer" arrow>
+
+Створіть мінт і надішліть зашифрований переказ.
+
+</Card>
+</Columns>
+
+## Створюйте приватні застосунки на Solana [#resources]
+
+<Columns cols={3}>
+<Card title="Конфіденційні перекази" href="/developers/docs/tokens/extensions/confidential-transfer" arrow>
+
+Створіть мінт із зашифрованими балансами та надішліть конфіденційний переказ.
+
+</Card>
+<Card title="Solana Privacy Rings" href="https://www.helius.dev/docs/privacy" arrow>
+
+Захистіть SOL і токени в пулі із зашифрованими балансами.
+
+</Card>
+<Card title="Приклади Noir" href="https://github.com/solana-foundation/noir-examples" arrow>
+
+Запустіть три схеми Noir із програмами-верифікаторами в Devnet.
+
+</Card>
+</Columns>

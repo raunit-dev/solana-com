@@ -30,8 +30,39 @@ ou o seguinte para outros frameworks:
 cargo build-sbf
 ```
 
-Pode então encontrar o seu ficheiro ELF num diretório como
-`target/deploy/<PROGRAM_NAME>.so`.
+Pode então encontrar o seu ficheiro ELF em `target/deploy/<PROGRAM_NAME>.so`. Este é
+o ficheiro de que vai fazer deploy.
+
+### Onde fica o resultado da compilação [#where-the-build-output-goes]
+
+O `cargo build-sbf` escreve em dois diretórios, e os ficheiros `.so` existentes em cada um
+não são o mesmo ficheiro:
+
+1. O Cargo compila o programa no seu próprio diretório de compilação. O ficheiro `.so` aí existente
+   é o resultado inicial da compilação, sem strip.
+2. O `cargo build-sbf` aplica depois strip a esse ficheiro e grava o resultado num diretório de
+   deploy. Este ficheiro `.so` com strip é o programa final.
+
+| Diretório                                                                 | Predefinição                              | Definido com                                                                             |
+| ------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------ |
+| Resultado da compilação Rust (`<PROGRAM_NAME>.so` sem strip e ficheiros intermédios) | `<TARGET_DIR>/<SBPF_TARGET>/release` | `CARGO_TARGET_DIR`, `build.target-dir` em `.cargo/config.toml` ou `-- --target-dir` |
+| Resultado do deploy (`<PROGRAM_NAME>.so` com strip e o keypair do programa)      | `<TARGET_DIR>/deploy`                | `SBF_OUT_PATH` ou `--sbf-out-dir`                                                    |
+
+- `<TARGET_DIR>` é o diretório de destino do Cargo, `target` por predefinição. Alterá-lo
+  move ambos os diretórios. O `cargo build-sbf` não tem uma opção `--target-dir`
+  própria, por isso passe a do Cargo depois de `--`, por exemplo
+  `cargo build-sbf -- --target-dir <DIRECTORY>`.
+- `<SBPF_TARGET>` depende da versão de sBPF para a qual compila. Com o `--arch v3`
+  predefinido, é `sbpfv3-solana-solana`. Outras versões e toolchains mais antigas
+  usam outros nomes, como `sbpf-solana-solana` ou `sbf-solana-solana`, por isso
+  não o fixe no código.
+- `SBF_OUT_PATH` e `--sbf-out-dir` movem apenas o resultado do deploy. O resultado da
+  compilação Rust permanece no diretório de destino do Cargo.
+
+Faça sempre deploy do ficheiro `.so` do diretório de deploy e use-o nos
+comandos desta página. O ficheiro sem strip no resultado da compilação Rust é maior
+e não se destina a ser implementado. Se alterou qualquer uma das duas definições, substitua
+`target/deploy` pelo seu próprio diretório de deploy.
 
 O seu programa está pronto quando o ficheiro ELF é compilado para
 [sBPFv3](https://www.anza.xyz/blog/migrating-solana-programs-to-sbpfv3). Para
@@ -73,6 +104,9 @@ Por predefinição, `anchor build` e `cargo build-sbf` colocam o keypair do prog
 ```text
 target/deploy/<PROGRAM_NAME>-keypair.json
 ```
+
+O keypair é gravado no mesmo diretório de deploy que o ficheiro `.so`, pelo que
+acompanha [`SBF_OUT_PATH` ou `--sbf-out-dir`](#where-the-build-output-goes).
 
 Faça uma cópia de segurança deste ficheiro antes de limpar o diretório de compilação. Qualquer pessoa com acesso ao
 keypair pode assinar como o program account, por isso não o submeta ao controlo de versões.
